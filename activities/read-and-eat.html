@@ -388,15 +388,15 @@ function report() {
   return `<section class="su-stack"><span class="su-kicker">보고서</span><h1 class="su-h1">${esc(S.name || "나")}의 책장 옆 식탁</h1>
     <div class="su-card"><pre id="rep" class="su-small" style="white-space:pre-wrap; margin:0; font-family:inherit">${esc(reportText())}</pre></div>
     <div class="su-row su-noprint"><button class="su-btn" data-act="down">결과 파일 내려받기(JSON)</button><button class="su-btn ghost" data-act="copy">보고서 복사하기</button><button class="su-btn ghost" onclick="print()">인쇄하기</button><button class="su-btn ghost" data-act="home">책장으로</button></div>
-    <p class="su-tiny su-muted" style="margin:0">공용 기기라면 내려받은 뒤 처음 화면의 '이 기기에서 내 기록 지우기'를 눌러 주세요.</p></section>`;
+    <p class="su-tiny su-muted" style="margin:0">내려받은 파일은 선생님께 제출하면 교사 대시보드에 모입니다. 공용 기기라면 내려받은 뒤 처음 화면의 '이 기기에서 내 기록 지우기'를 눌러 주세요.</p></section>`;
 }
 function download() {
-  const out = { app: "책장 옆 식탁 v1.1", activityId: "read-and-eat", 작성: new Date().toISOString(), 이름: S.name, 모둠: S.team, 도서: S.book.title ? { ...S.book, excerpt: undefined } : null,
+  const out = { app: "책장 옆 식탁 v1.2", activityId: "read-and-eat", 작성: new Date().toISOString(), 이름: S.name, 모둠: S.team, 도서: S.book.title ? { ...S.book, excerpt: undefined } : null,
     글: TEXTS.filter(t => S.t[t.id]).map(t => { const s = S.t[t.id]; return { id: t.id, 제목: t.title, 갈래: t.genre, 단계: STEPS[s.step], 완료: s.done, 읽기전: s.pre, 밑줄: Object.fromEntries(PENS.map(p => [p[1], tagCount(s, p[0], t)])),
       // 실제 도서 발췌는 저작권 때문에 문장을 내보내지 않고 펜 종류만 남긴다
       밑줄문장: sentList(t).filter(x => s.tags[x.k]).map(x => ({ 펜: PEN[s.tags[x.k]], 문장: t.kind === "book" ? "(도서 발췌, 생략)" : x.s })), 질문: [s.q1, s.q2],
       근거: s.ev.map(evById).filter(Boolean).map(e => ({ 제목: e.t, 값: e.v, 알레르기: e.al || null, 출처: e.s })),
-      결과물: s.prodType ? { 종류: PRODUCTS[s.prodType].name, 내용: Object.fromEntries(fieldsOf(t, s).map(k => [k, s.prod[k] || ""])), 처음판정: s.locked || null, 점검: prodCheck(t, s).map(c => ({ 항목: c[0], 통과: c[1] })) } : null, 돌아보기: s.refl }; }) };
+      결과물: s.prodType ? { 종류: PRODUCTS[s.prodType].name, 내용: Object.fromEntries(fieldsOf(t, s).map(k => [k, s.prod[k] || ""])), 처음판정: s.locked || null, 주장: t.claims && s.judged ? claimsOf(t).map(c => ({ id: c.id, 문장: c.c, 참고: c.a, 다른인정: c.alt || [] })) : null, 점검: prodCheck(t, s).map(c => ({ 항목: c[0], 통과: c[1] })) } : null, 돌아보기: s.refl }; }) };
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: "application/json" }));
   a.download = `책장옆식탁_${S.name || "이름없음"}.json`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
@@ -410,6 +410,8 @@ function teacher() {
     <li>쓰기(20분 이상): 글에 따라 다른 결과물. 근거 카드를 '글에 넣기'로 인용하면 출처가 함께 들어가지만, 점검표는 인용 부분을 빼고 학생 말만 셉니다.</li>
     <li>돌아보기: 읽기 전 생각과 비교해 무엇이 바뀌었는지 씁니다.</li></ol>
     <p class="su-small" style="margin:0">권장: 쓰기 뒤에 짝끼리 바꿔 읽고 "이 근거가 정말 주장을 받치나?"를 묻는 동료 비평 5분을 넣어 주세요. 앱은 혼자 하는 활동이라 협력적 논증(Osborne, 2010)은 교실 대화로 보완해야 합니다.</p></div>
+  <div class="su-card su-stack su-measure"><h2 class="su-h3">성취기준 연결</h2><p class="su-small su-muted" style="margin:0">2022 개정 과학과 교육과정(교육부 고시 제2022-33호 [별책 9]) 문구입니다. 같은 저장소의 다른 활동 안내와 같은 출처에서 옮겼습니다.</p><div class="su-scroll"><table class="su-table"><tr><th>성취기준</th><th>연결</th><th>이 활동에서</th></tr><tr><td><b>[10통과2-03-04]</b> 과학기술의 발전 과정에서 발생할 수 있는 과학 관련 사회적 쟁점(SSI)과 과학기술 이용에서 과학 윤리의 중요성에 대해 논증할 수 있다.</td><td>중심</td><td>광고 주장을 사실·과장·거짓·판단 보류로 판정하고, 근거·반론·재반론을 갖춘 설득하는 글을 쓴다.</td></tr><tr><td><b>[10통과2-03-02]</b> 빅데이터를 과학기술사회에서 사용하고 있는 사례를 조사하고, 빅데이터 활용의 장점과 문제점을 추론할 수 있다.</td><td>약한 대응</td><td>식약처 영양성분 데이터를 근거 카드로 쓰며 자료의 출처와 한계(자연당 포함 당류, 표시 자료 적음)를 따진다. 빅데이터 활용 자체를 다루지는 않는다.</td></tr></table></div><p class="su-tiny su-muted" style="margin:0">기술·가정, 보건, 국어 등과 함께 운영할 때는 해당 교과의 성취기준을 교사가 직접 확인해 넣으세요. 이 안내에는 확인하지 못한 코드를 적지 않았습니다.</p></div>
+  <div class="su-card su-stack su-measure"><h2 class="su-h3">결과 모아 보기</h2><p class="su-small" style="margin:0">학생이 보고서 화면에서 내려받은 결과 파일(JSON)을 <a href="../teacher.html">교사 대시보드</a>에 끌어다 놓으면 '책장 옆 식탁' 탭에 모입니다. 파일은 교사 기기의 브라우저에만 저장되고 서버로 보내지 않습니다.</p></div>
   <div class="su-card su-stack su-measure"><h2 class="su-h3">글과 결과물</h2><ul class="su-small">
     <li>이야기 「서윤이의 우유 칸」 → 상담 편지. 핵심 개념은 우유 알레르기(우유 단백질에 대한 면역 반응, 유제품도 피함)와 유당불내증(유당 분해효소 부족, 양 조절 가능)의 구분입니다. 우유·요구르트 카드는 '비교용 ⚠'로 따로 보이고, 서윤이에게 권하면 점검표가 경고합니다. 토론거리: 멸치볶음+두부조림의 칼슘(약 135 mg)은 우유 한 팩(236 mg)에 못 미칩니다. 민호의 "우유 안 마시면 키 안 큰대"도 근거를 따져 볼 만합니다. 시금치는 칼슘이 적고 옥살산 때문에 흡수율도 낮아 칼슘 공급원으로 권하지 않도록 카드에서 뺐습니다. 우유 알레르기가 있는 아이 일부는 대두 알레르기도 함께 있어 두유도 확인이 필요합니다.</li>
     <li><details><summary>가상 광고 「머슬킹」 → 주장 검증 보고서(정답 단서 포함, 학생 화면에서는 접어 두세요)</summary> 일곱 주장에 참고 판정과 해설이 있고, 학생이 판정과 이유를 모두 써야 열리며, 열 때 처음 답이 잠겨 저장됩니다(결과 파일에 '처음판정'). 2번 '단백질이 20 g 들어 있다'는 법정 표시인 영양정보로 확인되는 '사실' 주장입니다. 모든 광고 문장을 거짓으로 보는 냉소가 아니라 근거에 맞춘 판단을 연습하기 위해서입니다. 참고 판정도 토론 대상입니다. 3번(달걀)은 '과장', 7번은 '거짓'도 근거가 있으면 인정하도록 해설에 적었습니다. 영양정보 225 kcal는 단백질 20×4 + 지방 9×9 + 당알코올 아닌 탄수화물 12×4 + 당알코올 6×약 2.4 ≈ 223 kcal를 5 kcal 단위로 적은 값입니다. 시간이 모자라면 모둠별로 주장을 나눠 맡거나(직소), 7개 가운데 4개를 고르게 해 주세요.</details></li>
