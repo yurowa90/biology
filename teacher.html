@@ -125,10 +125,12 @@
 </header>
 
 <div class="wrap">
-  <div class="acts" id="acts" role="tablist" aria-label="활동 고르기">
+  <div class="acts" id="acts" role="group" aria-label="활동 고르기">
     <button class="act" data-a="enzyme">효소반응속도 워크북<small id="nEnzyme">0명</small></button>
     <button class="act" data-a="meal">식탁 문제 해결단<small id="nMeal">0명</small></button>
     <button class="act" data-a="nutri">식탁 상담소(영양)<small id="nNutri">0명</small></button>
+    <button class="act" data-a="lunch">급식실의 1년<small id="nLunch">0명</small></button>
+    <button class="act" data-a="read">책장 옆 식탁<small id="nRead">0명</small></button>
   </div>
   <div class="src">
     <div class="src-grid">
@@ -189,17 +191,19 @@ const BANK = {
   essay:["낮은/높은 기질 농도에서 반응 차수가 달라지는 이유","경쟁적·비경쟁적 억제제의 Km·Vmax·이중역수 변화"]
 };
 
-const LS="mm_teacher_records", LS_M="mm_teacher_meal_records", LS_N="mm_teacher_nutri_records", LS_ACT="mm_teacher_activity";
+const LS="mm_teacher_records", LS_M="mm_teacher_meal_records", LS_N="mm_teacher_nutri_records", LS_L="mm_teacher_lunch_records", LS_R="mm_teacher_read_records", LS_ACT="mm_teacher_activity";
 const ACTS={ enzyme:{ name:"효소반응속도", tabs:[["overview","개요"],["roster","학생 명단"],["items","문항 분석"],["essays","서술형"]] },
              meal:{ name:"식탁 문제 해결단", tabs:[["overview","개요"],["roster","학생 명단"],["items","문항 분석"],["cards","주장 카드"]] },
-             nutri:{ name:"식탁 상담소", tabs:[["overview","개요"],["roster","학생 명단"],["items","문항 분석"],["essays","논증 글"]] } };
+             nutri:{ name:"식탁 상담소", tabs:[["overview","개요"],["roster","학생 명단"],["items","문항 분석"],["essays","논증 글"]] },
+             lunch:{ name:"급식실의 1년", tabs:[["overview","개요"],["roster","학생 명단"],["items","달별 분석"],["essays","돌아보기·포기한 것"]] },
+             read:{ name:"책장 옆 식탁", tabs:[["overview","개요"],["roster","학생 명단"],["items","판정·점검 분석"],["essays","결과물"]] } };
 const $=s=>document.querySelector(s);
-let records=loadRecs(LS), meals=loadRecs(LS_M), nutris=loadRecs(LS_N);
+let records=loadRecs(LS), meals=loadRecs(LS_M), nutris=loadRecs(LS_N), lunches=loadRecs(LS_L), reads=loadRecs(LS_R);
 let act=(()=>{ try{ const a=localStorage.getItem(LS_ACT); return ACTS[a]?a:"enzyme"; }catch(e){ return "enzyme"; } })();
-let tab="overview", detailKey=null, sortKey="name", sortDir=1, mSortKey="name", mSortDir=1, nSortKey="name", nSortDir=1;
+let tab="overview", detailKey=null, sortKey="name", sortDir=1, mSortKey="name", mSortDir=1, nSortKey="name", nSortDir=1, lSortKey="name", lSortDir=1, rSortKey="name", rSortDir=1;
 
 function loadRecs(key){ try{ const v=JSON.parse(localStorage.getItem(key)||"[]"); return Array.isArray(v)?v:[]; }catch(e){return [];} }
-function persist(){ try{ localStorage.setItem(LS, JSON.stringify(records)); localStorage.setItem(LS_M, JSON.stringify(meals)); localStorage.setItem(LS_N, JSON.stringify(nutris)); }catch(e){ toast("브라우저 저장 공간에 쓰지 못했습니다.",true); } }
+function persist(){ try{ localStorage.setItem(LS, JSON.stringify(records)); localStorage.setItem(LS_M, JSON.stringify(meals)); localStorage.setItem(LS_N, JSON.stringify(nutris)); localStorage.setItem(LS_L, JSON.stringify(lunches)); localStorage.setItem(LS_R, JSON.stringify(reads)); }catch(e){ toast("브라우저 저장 공간에 쓰지 못했습니다.",true); } }
 function setAct(a){ if(!ACTS[a]) return; if(a!==act){ act=a; tab="overview"; detailKey=null; } try{ localStorage.setItem(LS_ACT,a); }catch(e){} }
 function keyOf(r){ return (r.name||"?")+"|"+(r.studentId||"")+"|"+(r.timestamp||""); }
 function toNum(v){ if(typeof v==="number")return v; if(v==null)return null; const m=String(v).match(/-?\d+(\.\d+)?/); return m?parseFloat(m[0]):null; }
@@ -236,18 +240,20 @@ function mealKey(r){ return (r.이름||"?")+"|"+(r.모둠||"")+"|"+(r.작성||""
 function isNutriRecord(r){ return !!r && typeof r==="object" && r.activityId==="nutrition-clinic"; }
 function nutriKey(r){ return (r.이름||"?")+"|"+(r.모둠||"")+"|"+((r.의뢰인&&r.의뢰인.id)||"")+"|"+(r.작성||""); }
 function addRecords(list){
-  const seen=new Set(records.map(keyOf)), seenM=new Set(meals.map(mealKey)), seenN=new Set(nutris.map(nutriKey)); let e=0, m=0, nn=0; lastSkipped=0;
+  const seen=new Set(records.map(keyOf)), seenM=new Set(meals.map(mealKey)), seenN=new Set(nutris.map(nutriKey)), seenL=new Set(lunches.map(lunchKey)), seenR=new Set(reads.map(readKey)); let e=0, m=0, nn=0, nl=0, nr=0; lastSkipped=0;
   list.filter(Boolean).forEach(r=>{
+    if(isLunchRecord(r)){ const k=lunchKey(r); if(!seenL.has(k)){ seenL.add(k); lunches.push(r); nl++; } return; }
+    if(isReadRecord(r)){ const k=readKey(r); if(!seenR.has(k)){ seenR.add(k); reads.push(r); nr++; } return; }
     if(isNutriRecord(r)){ const k=nutriKey(r); if(!seenN.has(k)){ seenN.add(k); nutris.push(r); nn++; } return; }
     if(isMealRecord(r)){ const k=mealKey(r); if(!seenM.has(k)){ seenM.add(k); meals.push(r); m++; } return; }
     if(!isEnzymeRecord(r)){ lastSkipped++; return; }
     const n=normalize(r), k=keyOf(n); if(!seen.has(k)){ seen.add(k); records.push(n); e++; }
   });
-  const only=[["enzyme",e],["meal",m],["nutri",nn]].filter(x=>x[1]); if(only.length===1) setAct(only[0][0]);
-  persist(); render(); return {e, m, n:nn};
+  const only=[["enzyme",e],["meal",m],["nutri",nn],["lunch",nl],["read",nr]].filter(x=>x[1]); if(only.length===1) setAct(only[0][0]);
+  persist(); render(); return {e, m, n:nn, l:nl, r:nr};
 }
 function addMsg(res){
-  const parts=[]; if(res.e) parts.push("효소 워크북 "+res.e+"명"); if(res.m) parts.push("식탁 문제 해결단 "+res.m+"명"); if(res.n) parts.push("식탁 상담소 "+res.n+"명");
+  const parts=[]; if(res.e) parts.push("효소 워크북 "+res.e+"명"); if(res.m) parts.push("식탁 문제 해결단 "+res.m+"명"); if(res.n) parts.push("식탁 상담소 "+res.n+"명"); if(res.l) parts.push("급식실의 1년 "+res.l+"명"); if(res.r) parts.push("책장 옆 식탁 "+res.r+"명");
   return (parts.length? parts.join(" · ")+" 추가됨" : "새로 추가된 기록 없음")+" (중복 제외)"+(lastSkipped? " · 다른 활동 기록 "+lastSkipped+"건은 건너뜀" : "");
 }
 
@@ -321,13 +327,15 @@ function recordsFromCSV(text){
 }
 
 $("#clearAll").onclick=()=>{
-  const list=act==="meal"?meals:act==="nutri"?nutris:records, nm=ACTS[act].name;
+  const list=act==="meal"?meals:act==="nutri"?nutris:act==="lunch"?lunches:act==="read"?reads:records, nm=ACTS[act].name;
   if(!list.length){ toast(nm+" 기록이 없습니다.",true); return; }
   if(confirm(nm+"의 누적 기록 "+list.length+"명을 모두 지울까요? 다른 활동의 기록은 그대로 둡니다.")){
-    if(act==="meal") meals=[]; else if(act==="nutri") nutris=[]; else records=[]; persist(); detailKey=null; render(); toast(nm+" 기록을 모두 지웠습니다."); } };
+    if(act==="meal") meals=[]; else if(act==="nutri") nutris=[]; else if(act==="lunch") lunches=[]; else if(act==="read") reads=[]; else records=[]; persist(); detailKey=null; render(); toast(nm+" 기록을 모두 지웠습니다."); } };
 $("#exportCsv").onclick=()=>{
   if(act==="meal") return mealCsv();
   if(act==="nutri") return nutriCsv();
+  if(act==="lunch") return lunchCsv();
+  if(act==="read") return readCsv();
   if(!records.length){ toast("내보낼 데이터가 없습니다.",true); return; }
   const head=["제출시각","이름","학번","유도확인","형성평가","예시답안 열람"];
   const esc=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
@@ -367,15 +375,17 @@ function ratePill(r){ if(r==null) return ''; const c=r>=.7?"g":r>=.4?"a":"r"; re
 
 /* ── 렌더 ── */
 function render(){
-  const n=act==="meal"?meals.length:act==="nutri"?nutris.length:records.length;
+  const n=act==="meal"?meals.length:act==="nutri"?nutris.length:act==="lunch"?lunches.length:act==="read"?reads.length:records.length;
   $("#count").textContent=n; $("#hCount").textContent=n; $("#hAct").textContent=ACTS[act].name;
-  $("#nEnzyme").textContent=records.length+"명"; $("#nMeal").textContent=meals.length+"명"; $("#nNutri").textContent=nutris.length+"명";
-  document.querySelectorAll("#acts .act").forEach(b=>b.classList.toggle("active",b.dataset.a===act));
+  $("#nEnzyme").textContent=records.length+"명"; $("#nMeal").textContent=meals.length+"명"; $("#nNutri").textContent=nutris.length+"명"; $("#nLunch").textContent=lunches.length+"명"; $("#nRead").textContent=reads.length+"명";
+  document.querySelectorAll("#acts .act").forEach(b=>{ b.classList.toggle("active",b.dataset.a===act); b.setAttribute("aria-pressed",b.dataset.a===act); });
   if(!ACTS[act].tabs.some(t=>t[0]===tab)) tab="overview";
   renderTabs();
   const view=$("#view");
   if(act==="meal"){ view.innerHTML=renderMeal(); bindMeal(); return; }
   if(act==="nutri"){ view.innerHTML=renderNutri(); bindNutri(); return; }
+  if(act==="lunch"){ view.innerHTML=renderLunch(); bindLunch(); return; }
+  if(act==="read"){ view.innerHTML=renderRead(); bindRead(); return; }
   if(!records.length){ view.innerHTML=`<div class="empty"><div class="big">📊</div>
     아직 데이터가 없습니다.<br>위에서 학생 보고서 파일을 가져오거나 구글 시트 CSV 를 불러오세요.</div>`; return; }
   if(tab==="overview") view.innerHTML=renderOverview();
@@ -800,6 +810,229 @@ function nutriCsv(){
   const el=document.createElement("a"); el.href=URL.createObjectURL(new Blob(["﻿"+lines.join("\n")],{type:"text/csv;charset=utf-8"}));
   el.download="nutri-clinic_dashboard.csv"; document.body.appendChild(el); el.click(); el.remove(); setTimeout(()=>URL.revokeObjectURL(el.href),1000);
 }
+
+/* ════════════════ 급식실의 1년 (activities/school-lunch-year.html 결과 파일) ════════════════ */
+/* v1.1부터 날마다 영양판정·학생 이유가 있다. 예전(v1.0) 파일은 해당 칸을 —로 둔다 */
+function isLunchRecord(r){ return !!r && typeof r==="object" && r.activityId==="school-lunch-year"; }
+function isReadRecord(r){ return !!r && typeof r==="object" && r.activityId==="read-and-eat"; }
+function lunchKey(r){ return (r.이름||"?")+"|"+(r.모둠||"")+"|"+(r.작성||""); }
+const readKey=lunchKey;
+const pct=(a,b)=>b?Math.round(a/b*100)+"%":"—";
+const pillR=(ok,n)=>{ if(!n) return '<span class="no">—</span>'; const r=ok/n; return `<span class="pill ${r>=.7?"g":r>=.4?"a":"r"}">${ok}/${n}</span>`; };
+const monOrder=m=>((+m||0)+9)%12; // 학년도 순서: 3월이 처음
+function lDays(r){ return Array.isArray(r.날)?r.날.filter(Boolean):[]; }
+function lGuest(r,kind){ const a=lDays(r).flatMap(d=>(d.학생||[]).filter(g=>g&&g.종류===kind)); return { ok:a.filter(g=>g.충족).length, n:a.length }; }
+function lBudget(r){ const d=lDays(r).filter(x=>Array.isArray(x.예산)); return { ok:d.filter(x=>+x.예산[0]<=+x.예산[1]).length, n:d.length }; }
+function lNut(r){ const d=lDays(r).filter(x=>Array.isArray(x.영양판정)); return { ok:d.reduce((s,x)=>s+x.영양판정.filter(y=>y&&y.충족).length,0), n:d.reduce((s,x)=>s+x.영양판정.length,0), days:d.length }; }
+function lTheme(r){ const d=lDays(r); return { ok:d.filter(x=>x.계기).length, n:d.length }; }
+function lMonths(){ const by={}; lunches.forEach(r=>lDays(r).forEach(d=>{ const k=d.달; (by[k]=by[k]||{ 달:k, 제목:d.제목, list:[] }).list.push({ r, d }); }));
+  return Object.values(by).sort((a,b)=>monOrder(a.달)-monOrder(b.달)); }
+function renderLunch(){
+  if(!lunches.length) return `<div class="empty"><div class="big">🍱</div>아직 급식실의 1년 결과가 없습니다.<br>
+    학생이 1년 결산 화면에서 내려받은 결과 파일(<code>급식실의1년_이름.json</code>)을 위에 끌어다 놓으세요.</div>`;
+  if(tab==="roster") return lRoster();
+  if(tab==="items") return lItems();
+  if(tab==="essays") return lEssays();
+  return lOverview();
+}
+function lOverview(){
+  const full=lunches.filter(r=>lDays(r).length>=6).length, sum=(f)=>lunches.map(f).reduce((a,x)=>({ok:a.ok+x.ok,n:a.n+x.n}),{ok:0,n:0});
+  const hard=sum(r=>lGuest(r,"꼭")), soft=sum(r=>lGuest(r,"바람")), bud=sum(lBudget), th=sum(lTheme), nut=sum(lNut);
+  const alt=lunches.reduce((s,r)=>s+lDays(r).reduce((a,d)=>a+(d.대체식||[]).length,0),0);
+  const fried=avgOf(lunches.map(r=>(r.결산||{}).튀김날).filter(v=>typeof v==="number")), season=avgOf(lunches.map(r=>(r.결산||{}).제철).filter(v=>typeof v==="number"));
+  const hardMiss=lMonths().map(m=>{ const g=m.list.flatMap(x=>(x.d.학생||[]).filter(y=>y&&y.종류==="꼭")); return { m, miss:g.filter(y=>!y.충족).length, n:g.length }; }).filter(x=>x.miss);
+  return `<div class="stats">
+    <div class="stat"><div class="k">제출 인원</div><div class="v">${lunches.length}<small> 명 · 6달 완료 ${full}</small></div></div>
+    <div class="stat"><div class="k">'꼭' 조건 충족(알레르기·식사 원칙)</div><div class="v" style="color:${hard.n&&hard.ok/hard.n<.9?"var(--red)":"var(--green)"}">${pct(hard.ok,hard.n)}<small>${hard.n?" · "+hard.ok+"/"+hard.n:""}</small></div></div>
+    <div class="stat"><div class="k">'바람' 충족 · 예산 지킴</div><div class="v" style="font-size:18px">${pct(soft.ok,soft.n)} · ${pct(bud.ok,bud.n)}</div></div>
+    <div class="stat"><div class="k">영양관리기준 항목 충족</div><div class="v">${pct(nut.ok,nut.n)}<small>${nut.n?" · "+nut.ok+"/"+nut.n+" 항목":" · v1.1 파일부터"}</small></div></div>
+  </div>
+  <div class="card"><h2>안전 먼저 볼 곳</h2>${hardMiss.length?`<p class="csub">'꼭' 조건(알레르기, 식사 원칙)을 채우지 못한 식판이 있는 달입니다. 수업에서 다시 짚을 지점입니다.</p>`+hardMiss.map(x=>bar(`${x.m.달}월 ${x.m.제목||""}`,x.miss,x.n,"var(--red)","",x.miss+"/"+x.n+"명")).join("")
+    :`<p class="csub" style="margin:0">제출한 식판 모두 '꼭' 조건을 채웠습니다. 대체식을 고른 경우도 충족으로 셉니다.</p>`}</div>
+  <div class="card"><h2>1년 결산 평균</h2><div class="stats" style="margin:0">
+    <div class="stat"><div class="k">계기교육 달성</div><div class="v">${pct(th.ok,th.n)}</div></div>
+    <div class="stat"><div class="k">대체식 제공(전체)</div><div class="v">${alt}<small> 끼</small></div></div>
+    <div class="stat"><div class="k">튀김 있는 날(1인 평균)</div><div class="v">${f1(fried)}</div></div>
+    <div class="stat"><div class="k">제철 메뉴 수(1인 평균)</div><div class="v">${f1(season)}</div></div></div></div>
+  <div class="card"><h2>읽는 법</h2><p class="csub" style="margin:0">충족 비율은 학생이 만든 식판을 앱의 판정 규칙으로 본 결과이고 성적이 아닙니다. 영양값은 식약처 표준 레시피의 1인분 값이라 실제 급식과 다릅니다.
+    좋은 식판은 모든 조건을 채운 식판이 아니라, 무엇을 포기했는지와 그 이유를 근거로 설명한 식판입니다. '돌아보기·포기한 것' 탭에서 글을 함께 보세요.</p></div>`;
+}
+function lRoster(){
+  const rows=lunches.map(r=>({ key:lunchKey(r), r, name:r.이름||"(이름 없음)", team:r.모둠||"", days:lDays(r).length, h:lGuest(r,"꼭"), s:lGuest(r,"바람"), b:lBudget(r), t:lTheme(r), nu:lNut(r),
+    alt:lDays(r).reduce((a,d)=>a+(d.대체식||[]).length,0), ts:r.작성||"" }));
+  const val={ name:x=>x.name, team:x=>x.team, days:x=>x.days, hard:x=>x.h.n?x.h.ok/x.h.n:-1, ts:x=>x.ts };
+  rows.sort((a,b)=>{ const A=val[lSortKey](a), B=val[lSortKey](b); return (A>B?1:A<B?-1:0)*lSortDir; });
+  const arrow=k=>lSortKey===k?(lSortDir>0?" ▲":" ▼"):"";
+  let html=`<div class="card"><h2>학생 명단</h2><p class="csub">행을 누르면 달별 식판, 학생 반응, 영양 판정, 포기한 것이 펼쳐집니다.</p>
+    <div style="overflow-x:auto"><table><thead><tr><th data-ls="name">이름${arrow("name")}</th><th data-ls="team">모둠${arrow("team")}</th><th data-ls="days">완료 달${arrow("days")}</th>
+    <th data-ls="hard">'꼭' 충족${arrow("hard")}</th><th>'바람' 충족</th><th>예산 지킴</th><th>계기</th><th>영양 항목</th><th>대체식</th><th data-ls="ts">제출${arrow("ts")}</th></tr></thead><tbody>`;
+  rows.forEach(x=>{ html+=`<tr data-lk="${encodeURIComponent(x.key)}"><td>${esc(x.name)}</td><td>${esc(x.team)}</td><td class="mono">${x.days}/6</td><td>${pillR(x.h.ok,x.h.n)}</td><td>${pillR(x.s.ok,x.s.n)}</td>
+    <td>${pillR(x.b.ok,x.b.n)}</td><td>${pillR(x.t.ok,x.t.n)}</td><td>${pillR(x.nu.ok,x.nu.n)}</td><td class="mono">${x.alt}</td><td style="color:var(--muted);font-size:12px">${fmtTime(x.ts)}</td></tr>`;
+    if(detailKey===x.key) html+=`<tr><td colspan="10">${lDetail(x.r)}</td></tr>`; });
+  return html+`</tbody></table></div></div>`;
+}
+function lDetail(r){
+  const sc=r.학교||{};
+  return `<div class="detail"><h4>학교 설정</h4><div class="dline"><span class="lab">학교</span>${esc(sc.유형||"—")}${sc.남학생비율!=null?" · 남학생 "+esc(sc.남학생비율)+"%":""}</div>
+    ${lDays(r).map(d=>`<h4 style="margin-top:14px">${esc(d.달)}월 · ${esc(d.제목||"")}</h4>
+      <div class="dline"><span class="lab">식판</span>${(d.식판||[]).map(x=>esc(x.이름)).join(", ")||"—"}</div>
+      <div class="dline"><span class="lab">학생</span>${(d.학생||[]).map(g=>`<span style="color:${g.충족?"var(--green)":"var(--red)"}">${g.충족?"✓":"✗"} ${esc(g.이름)}(${esc(g.종류)})</span>${g.이유?` <span style="color:var(--faint)">${esc(g.이유)}</span>`:""}`).join(" · ")||"—"}</div>
+      ${(d.대체식||[]).length?`<div class="dline"><span class="lab">대체식</span>${d.대체식.map(esc).join(", ")}</div>`:""}
+      <div class="dline"><span class="lab">예산</span>${Array.isArray(d.예산)?esc(d.예산[0])+" / "+esc(d.예산[1]):"—"} · 계기 ${d.계기?"달성":"못 함"}</div>
+      ${Array.isArray(d.영양판정)?`<div class="dline"><span class="lab">영양</span>${d.영양판정.map(y=>`<span style="color:${y.충족?"var(--muted)":"var(--amber)"}">${esc(y.항목)} ${esc(y.상태)}</span>`).join(" · ")}</div>`:""}
+      <div class="dline"><span class="lab">포기한 것</span><div class="dessay">${esc(d.포기한것||"—")}</div></div>`).join("")}
+    <h4 style="margin-top:14px">돌아보기</h4>${(r.성찰||[]).map((q,i)=>`<div class="dline"><span class="lab">${i+1}</span>${esc(q.질문)}<div class="dessay">${esc(q.답||"—")}</div></div>`).join("")}</div>`;
+}
+function lItems(){
+  return lMonths().map(m=>{ const L=m.list, n=L.length, g=k=>{ const a=L.flatMap(x=>(x.d.학생||[]).filter(y=>y&&y.종류===k)); return [a.filter(y=>y.충족).length,a.length]; };
+    const [ho,hn]=g("꼭"), [so,sn]=g("바람"), bud=L.filter(x=>Array.isArray(x.d.예산)&&+x.d.예산[0]<=+x.d.예산[1]).length, th=L.filter(x=>x.d.계기).length;
+    const fails={}, judged=L.filter(x=>Array.isArray(x.d.영양판정));
+    judged.forEach(x=>x.d.영양판정.forEach(y=>{ if(y&&!y.충족){ const k=y.항목+" "+y.상태; fails[k]=(fails[k]||0)+1; } }));
+    const menus={}; L.forEach(x=>(x.d.식판||[]).forEach(y=>{ menus[y.이름]=(menus[y.이름]||0)+1; }));
+    const top=Object.entries(menus).sort((a,b)=>b[1]-a[1]).slice(0,6), fl=Object.entries(fails).sort((a,b)=>b[1]-a[1]);
+    return `<div class="card"><h2>${esc(m.달)}월 · ${esc(m.제목||"")} — ${n}명</h2>
+      ${bar("'꼭' 조건 충족",ho,hn,"var(--green)","",ho+"/"+hn)}${bar("'바람' 충족",so,sn,"var(--cyan)","",so+"/"+sn)}
+      ${bar("예산 지킴",bud,n,"var(--cyan)","",bud+"/"+n)}${bar("계기교육 달성",th,n,"var(--cyan)","",th+"/"+n)}
+      <h3 style="margin:14px 0 6px;font-size:14px">영양관리기준을 채우지 못한 항목${judged.length?` (판정 기록 ${judged.length}명)`:""}</h3>
+      ${judged.length?(fl.length?fl.map(([k,v])=>bar(k,v,judged.length,"var(--amber)","",v+"명")).join(""):'<p class="csub" style="margin:0">모두 충족했습니다.</p>'):'<p class="csub" style="margin:0">v1.1 결과 파일부터 기록됩니다.</p>'}
+      <h3 style="margin:14px 0 6px;font-size:14px">많이 고른 메뉴</h3><p class="csub" style="margin:0">${top.map(([k,v])=>esc(k)+" "+v).join(" · ")||"—"}</p></div>`; }).join("");
+}
+function lEssays(){
+  const qs=(lunches.find(r=>Array.isArray(r.성찰))||{}).성찰||[];
+  return `<div class="card"><h2>포기한 것(달별)</h2><p class="csub">조건이 부딪힐 때 무엇을 포기하고 왜 그랬는지 쓴 글입니다. 근거를 들었는지 보세요.</p>
+    ${lMonths().map(m=>`<div class="detail"><h4>${esc(m.달)}월 · ${esc(m.제목||"")}</h4>${m.list.filter(x=>String(x.d.포기한것||"").trim()).map(x=>`<div class="dline"><span class="lab">${esc(x.r.이름||"")}</span>${esc(x.d.포기한것)}</div>`).join("")||'<div class="dline"><span class="no">쓴 글 없음</span></div>'}</div>`).join("")}</div>
+    ${qs.map((q,i)=>`<div class="card"><h2>돌아보기 ${i+1}</h2><p class="csub">${esc(q.질문)}</p>${lunches.map(r=>{ const a=((r.성찰||[])[i]||{}).답; return a?`<div class="dline"><span class="lab">${esc(r.이름||"")}</span><div class="dessay">${esc(a)}</div></div>`:""; }).join("")||'<p class="no">아직 쓴 답이 없습니다.</p>'}</div>`).join("")}`;
+}
+function bindLunch(){
+  document.querySelectorAll("th[data-ls]").forEach(th=>th.onclick=()=>{ const k=th.dataset.ls; if(lSortKey===k) lSortDir*=-1; else{ lSortKey=k; lSortDir=1; } render(); });
+  document.querySelectorAll("tbody tr[data-lk]").forEach(tr=>tr.onclick=()=>{ const k=decodeURIComponent(tr.dataset.lk); detailKey=detailKey===k?null:k; render(); });
+}
+function lunchCsv(){
+  if(!lunches.length){ toast("내보낼 급식실의 1년 기록이 없습니다.",true); return; }
+  const head=["제출시각","이름","모둠","학교","완료 달","'꼭' 충족","'꼭' 수","'바람' 충족","'바람' 수","예산 지킨 날","계기 달성","영양 항목 충족","영양 항목 수","대체식","튀김 날","제철 메뉴","전통","세계"];
+  const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"', lines=[head.map(q).join(",")];
+  lunches.forEach(r=>{ const h=lGuest(r,"꼭"), s=lGuest(r,"바람"), b=lBudget(r), t=lTheme(r), nu=lNut(r), y=r.결산||{};
+    lines.push([r.작성,r.이름,r.모둠,(r.학교||{}).유형,lDays(r).length,h.ok,h.n,s.ok,s.n,b.ok,t.ok,nu.n?nu.ok:"",nu.n||"",lDays(r).reduce((a,d)=>a+(d.대체식||[]).length,0),y.튀김날,y.제철,y.전통,y.세계].map(q).join(",")); });
+  dl(lines,"school-lunch-year_dashboard.csv");
+}
+
+/* ════════════════ 책장 옆 식탁 (activities/read-and-eat.html 결과 파일) ════════════════ */
+/* v1.2부터 광고 글의 결과물에 '주장'(참고 판정)이 있다. 처음판정은 참고 판정 공개 전에 잠근 값 */
+const R_PENS=["주장","근거","반론","과학 개념","의문"], R_VERD=["사실","과장","거짓","판단 보류"];
+const R_FIELD={ to:"받는 사람", feel:"공감", sci:"과학 설명", plan:"제안", end:"마무리", claim:"주장", r1:"근거 1", w1:"근거 1이 주장을 받치는 이유", r2:"근거 2", w2:"근거 2가 주장을 받치는 이유", counter:"예상 반론", rebut:"재반론", rev:"바뀐 생각" };
+function rTexts(r){ return Array.isArray(r.글)?r.글.filter(Boolean):[]; }
+function rByText(){ const by={}; reads.forEach(r=>rTexts(r).forEach(t=>{ (by[t.id]=by[t.id]||{ id:t.id, 제목:t.제목, 갈래:t.갈래, list:[] }).list.push({ r, t }); }));
+  const ord=["story","ad","column","law","book"]; return Object.values(by).sort((a,b)=>ord.indexOf(a.id)-ord.indexOf(b.id)); }
+/* 점검표 항목 이름에서 학생마다 달라지는 부분(개수, 음식 이름)을 걷어 같은 항목끼리 묶는다 */
+function rItemKey(l){ l=String(l||"").replace(/\(\d+\/\d+\)/,"").trim();
+  if(/먹을 수 없는 음식/.test(l)) return "알레르기 학생이 먹을 수 없는 음식 카드를 인용하지 않음";
+  if(/^⚠ 제안에|제안 글 전체도/.test(l)) return "⚠ 제안 글에 피해야 할 음식이 나옴";
+  if(/단정 표현/.test(l)) return "⚠ 단정 표현(무조건·반드시 등)";
+  return l; }
+function rWarn(c){ return /^⚠/.test(String(c.항목||"")); }
+function rChecks(t){ return ((t.결과물||{}).점검||[]).filter(Boolean); }
+function rFails(r){ return rTexts(r).reduce((s,t)=>s+rChecks(t).filter(c=>c.통과===false).length,0); }
+function rPens(r){ const o={}; R_PENS.forEach(p=>o[p]=0); rTexts(r).forEach(t=>Object.entries(t.밑줄||{}).forEach(([k,v])=>{ if(k in o) o[k]+=+v||0; })); return o; }
+function rClaims(){ // 광고 글: 주장별 공개 전 첫 판정 분포
+  const L=reads.flatMap(r=>rTexts(r).filter(t=>t.id==="ad").map(t=>({ r, t, p:t.결과물||{} }))).filter(x=>x.p.처음판정);
+  const base=(L.find(x=>Array.isArray(x.p.주장))||{}).p; const cl=base?base.주장:[];
+  return { L, cl, rows:cl.map(c=>{ const picks=L.map(x=>x.p.처음판정["v_"+c.id]).filter(Boolean), ok=picks.filter(v=>v===c.참고||(c.다른인정||[]).includes(v)).length;
+    return { c, picks, ok, dist:R_VERD.map(v=>[v,picks.filter(p=>p===v).length]) }; }) };
+}
+function renderRead(){
+  if(!reads.length) return `<div class="empty"><div class="big">📚</div>아직 책장 옆 식탁 결과가 없습니다.<br>
+    학생이 보고서 화면에서 내려받은 결과 파일(<code>책장옆식탁_이름.json</code>)을 위에 끌어다 놓으세요.</div>`;
+  if(tab==="roster") return rRoster();
+  if(tab==="items") return rItems();
+  if(tab==="essays") return rEssays();
+  return rOverview();
+}
+function rOverview(){
+  const bt=rByText(), pens={}; R_PENS.forEach(p=>pens[p]=0); reads.forEach(r=>{ const o=rPens(r); R_PENS.forEach(p=>pens[p]+=o[p]); });
+  const totP=Object.values(pens).reduce((s,v)=>s+v,0)||1, all=reads.flatMap(rTexts), done=all.filter(t=>t.완료).length;
+  const ev=avgOf(all.map(t=>(t.근거||[]).length)), qd=all.filter(t=>(t.질문||[]).filter(x=>String(x||"").trim()).length>=2).length;
+  const sciFail=bt.filter(b=>b.id==="story").flatMap(b=>b.list).filter(x=>rChecks(x.t).some(c=>/과학으로 설명하기/.test(c.항목)&&c.통과===false)).length;
+  const story=(bt.find(b=>b.id==="story")||{list:[]}).list.filter(x=>rChecks(x.t).length).length;
+  return `<div class="stats">
+    <div class="stat"><div class="k">제출 인원</div><div class="v">${reads.length}<small> 명 · 글 ${all.length}편 · 완료 ${done}</small></div></div>
+    <div class="stat"><div class="k">글 한 편당 근거 카드</div><div class="v">${f1(ev)}<small> 장(평균)</small></div></div>
+    <div class="stat"><div class="k">질문 두 개 모두 씀</div><div class="v">${pct(qd,all.length)}</div></div>
+    <div class="stat"><div class="k">알레르기·불내증 설명 미통과</div><div class="v" style="color:${sciFail?"var(--amber)":"var(--green)"}">${story?sciFail+"/"+story:"—"}<small> 명(이야기 글)</small></div></div>
+  </div>
+  <div class="card"><h2>글별 진행</h2>${bt.map(b=>{ const d=b.list.filter(x=>x.t.완료).length; return bar(`${b.제목||b.id} (${b.갈래||""})`,d,b.list.length,"var(--green)","",d+"/"+b.list.length+" 완료"); }).join("")}</div>
+  <div class="card"><h2>밑줄 펜 사용</h2><p class="csub">어떤 읽기를 했는지 보여 줍니다. 근거와 반론 펜이 적으면 '주장만 찾는 읽기'에 머물렀을 수 있습니다.</p>
+    ${R_PENS.map(p=>bar(p,pens[p],totP,"var(--cyan)","",pens[p]+"개")).join("")}</div>
+  <div class="card"><h2>읽는 법</h2><p class="csub" style="margin:0">쓰기 점검표는 형식 점검입니다. 개념어가 들어 있는지, 내 말로 쓴 글자 수가 충분한지만 봅니다. 통과했다고 내용이 맞는 것은 아니니 글은 '결과물' 탭에서 직접 읽어 주세요.
+    광고 판정은 참고 판정과 다르더라도 근거가 타당하면 인정합니다. 처음 판정은 참고 판정을 보기 전에 잠근 값이라 사전 이해를 보여 줍니다.</p></div>`;
+}
+function rRoster(){
+  const rows=reads.map(r=>({ key:readKey(r), r, name:r.이름||"(이름 없음)", team:r.모둠||"", n:rTexts(r).length, done:rTexts(r).filter(t=>t.완료).length,
+    pens:Object.values(rPens(r)).reduce((s,v)=>s+v,0), ev:rTexts(r).reduce((s,t)=>s+(t.근거||[]).length,0), fail:rFails(r), ts:r.작성||"" }));
+  const val={ name:x=>x.name, team:x=>x.team, done:x=>x.done, fail:x=>x.fail, ts:x=>x.ts };
+  rows.sort((a,b)=>{ const A=val[rSortKey](a), B=val[rSortKey](b); return (A>B?1:A<B?-1:0)*rSortDir; });
+  const arrow=k=>rSortKey===k?(rSortDir>0?" ▲":" ▼"):"";
+  let html=`<div class="card"><h2>학생 명단</h2><p class="csub">행을 누르면 글마다 읽기 전 예측, 질문, 근거 카드, 점검표, 돌아보기가 펼쳐집니다.</p>
+    <div style="overflow-x:auto"><table><thead><tr><th data-rs="name">이름${arrow("name")}</th><th data-rs="team">모둠${arrow("team")}</th><th data-rs="done">완료 글${arrow("done")}</th>
+    <th>밑줄</th><th>근거 카드</th><th data-rs="fail">점검 미통과${arrow("fail")}</th><th data-rs="ts">제출${arrow("ts")}</th></tr></thead><tbody>`;
+  rows.forEach(x=>{ html+=`<tr data-rk="${encodeURIComponent(x.key)}"><td>${esc(x.name)}</td><td>${esc(x.team)}</td><td class="mono">${x.done}/${x.n}</td><td class="mono">${x.pens}</td><td class="mono">${x.ev}</td>
+    <td>${x.fail?`<span class="pill a">${x.fail}</span>`:'<span class="pill g">0</span>'}</td><td style="color:var(--muted);font-size:12px">${fmtTime(x.ts)}</td></tr>`;
+    if(detailKey===x.key) html+=`<tr><td colspan="7">${rDetail(x.r)}</td></tr>`; });
+  return html+`</tbody></table></div></div>`;
+}
+function rProdHTML(t){ const p=t.결과물; if(!p) return '<div class="dline"><span class="no">결과물 없음</span></div>';
+  const c=p.내용||{}, lk=p.처음판정;
+  if(Array.isArray(p.주장)||Object.keys(c).some(k=>/^v_/.test(k))){ const cl=Array.isArray(p.주장)?p.주장:Object.keys(c).filter(k=>/^v_/.test(k)).map(k=>({ id:k.slice(2), 문장:"주장 "+(+k.slice(2)+1) }));
+    return cl.map(x=>{ const v=(lk&&lk["v_"+x.id])||c["v_"+x.id], why=(lk&&lk["r_"+x.id])||c["r_"+x.id], good=x.참고&&(v===x.참고||(x.다른인정||[]).includes(v));
+      return `<div class="dline"><span class="lab">${esc(+x.id+1)}</span>“${esc(x.문장)}” → <b style="color:${!x.참고?"var(--txt)":good?"var(--green)":"var(--amber)"}">${esc(v||"?")}</b>${x.참고?` <span style="color:var(--faint)">참고 ${esc(x.참고)}${(x.다른인정||[]).length?" · 인정 "+x.다른인정.map(esc).join("·"):""}</span>`:""}<div class="dessay">${esc(why||"—")}</div></div>`; }).join("")
+      +(c.rev?`<div class="dline"><span class="lab">바뀐 생각</span><div class="dessay">${esc(c.rev)}</div></div>`:""); }
+  return Object.entries(c).map(([k,v])=>`<div class="dline"><span class="lab">${esc(R_FIELD[k]||k)}</span><div class="dessay">${esc(v||"—")}</div></div>`).join("");
+}
+function rDetail(r){
+  return `<div class="detail">${r.도서&&r.도서.title?`<div class="dline"><span class="lab">도서</span>${esc(r.도서.title)}${r.도서.author?" · "+esc(r.도서.author):""}</div>`:""}
+    ${rTexts(r).map(t=>`<h4 style="margin-top:14px">${esc(t.제목||t.id)} <span style="color:var(--faint);font-size:12px">${esc(t.갈래||"")} · ${esc(t.단계||"")}${t.완료?" · 완료":""}</span></h4>
+      <div class="dline"><span class="lab">읽기 전</span>${esc(t.읽기전||"—")}</div>
+      <div class="dline"><span class="lab">밑줄</span>${Object.entries(t.밑줄||{}).map(([k,v])=>esc(k)+" "+esc(v)).join(" · ")||"—"}</div>
+      <div class="dline"><span class="lab">질문</span>${(t.질문||[]).filter(x=>String(x||"").trim()).map(esc).join(" / ")||"—"}</div>
+      <div class="dline"><span class="lab">근거</span>${(t.근거||[]).map(e=>esc(e.제목)+(e.알레르기?` <span style="color:var(--amber)">(${esc(e.알레르기)})</span>`:"")).join(", ")||"—"}</div>
+      ${t.결과물?`<div class="dline"><span class="lab">결과물</span>${esc(t.결과물.종류||"")}</div>${rProdHTML(t)}
+        <div class="dline"><span class="lab">점검</span>${rChecks(t).map(c=>`<span style="color:${c.통과===false?"var(--amber)":c.통과?"var(--green)":"var(--faint)"}">${c.통과===false?"✗":c.통과?"✓":"·"} ${esc(rItemKey(c.항목))}</span>`).join("<br>")}</div>`:""}
+      <div class="dline"><span class="lab">돌아보기</span>${esc(t.돌아보기||"—")}</div>`).join("")}</div>`;
+}
+function rItems(){
+  const cs=rClaims();
+  const adHtml=`<div class="card"><h2>광고 주장 판정(공개 전 첫 판정)</h2>${cs.rows.length?`<p class="csub">초록은 참고 판정, 노랑은 근거가 타당하면 함께 인정하는 판정입니다. 일치율이 낮은 주장은 다시 다룰 지점입니다(판정한 학생 ${cs.L.length}명).</p>`
+    +cs.rows.map(x=>`<div class="item"><div class="q"><span class="qn">${+x.c.id+1}</span>${esc(x.c.문장)} ${ratePill(x.picks.length?x.ok/x.picks.length:null)}</div>
+      ${x.dist.map(([v,n])=>{ const ref=v===x.c.참고, alt=(x.c.다른인정||[]).includes(v); return `<div class="bar-wrap"><div class="bar-lab"><span class="mark ${ref?"correct":alt?"target":""}">${ref?"✓":alt?"~":""}</span>${v}</div><div class="bar-track"><div class="bar-fill" style="width:${x.picks.length?Math.round(n/x.picks.length*100):0}%;background:${ref?"var(--green)":alt?"var(--amber)":"#33506e"}"></div></div><div class="bar-val">${n}명</div></div>`; }).join("")}</div>`).join("")
+    :`<p class="csub" style="margin:0">참고 판정까지 마친 광고 글 결과가 아직 없습니다(책장 옆 식탁 v1.2 파일부터 집계).</p>`}</div>`;
+  const ck=rByText().map(b=>{ const items={}; b.list.forEach(x=>rChecks(x.t).forEach(c=>{ const k=rItemKey(c.항목), o=items[k]=items[k]||{ pass:0, fail:0, info:0, warn:0 };
+      if(c.통과===true) o.pass++; else if(c.통과===false) o.fail++; else if(rWarn(c)) o.warn++; else o.info++; }));
+    const ent=Object.entries(items).filter(([,o])=>o.pass+o.fail+o.warn); if(!ent.length) return "";
+    return `<div class="card"><h2>${esc(b.제목||b.id)} — 쓰기 점검표</h2><p class="csub">항목마다 통과하지 못한 학생 수입니다. ⚠ 항목은 경고가 뜬 학생 수입니다.</p>
+      ${ent.map(([k,o])=>{ const n=o.pass+o.fail, bad=o.fail||o.warn; return bar(k,bad,n||o.warn,/과학으로 설명|먹을 수 없는|피해야 할/.test(k)?"var(--red)":"var(--amber)","",(o.fail?o.fail+"명 미통과":o.warn?o.warn+"명 경고":"모두 통과")); }).join("")}</div>`; }).join("");
+  return adHtml+ck;
+}
+function rEssays(){
+  return rByText().filter(b=>b.list.some(x=>x.t.결과물)).map(b=>`<div class="card"><h2>${esc(b.제목||b.id)} — 결과물</h2>
+    ${b.list.filter(x=>x.t.결과물).map(x=>`<div class="detail"><h4>${esc(x.r.이름||"(이름 없음)")} <span style="color:var(--faint);font-size:12px">${esc(x.r.모둠||"")} · ${esc(x.t.결과물.종류||"")}</span></h4>${rProdHTML(x.t)}</div>`).join("")}</div>`).join("")
+    ||`<div class="card"><p class="csub" style="margin:0">아직 결과물을 쓴 글이 없습니다.</p></div>`;
+}
+function bindRead(){
+  document.querySelectorAll("th[data-rs]").forEach(th=>th.onclick=()=>{ const k=th.dataset.rs; if(rSortKey===k) rSortDir*=-1; else{ rSortKey=k; rSortDir=1; } render(); });
+  document.querySelectorAll("tbody tr[data-rk]").forEach(tr=>tr.onclick=()=>{ const k=decodeURIComponent(tr.dataset.rk); detailKey=detailKey===k?null:k; render(); });
+}
+function readCsv(){
+  if(!reads.length){ toast("내보낼 책장 옆 식탁 기록이 없습니다.",true); return; }
+  const head=["제출시각","이름","모둠","글","갈래","단계","완료",...R_PENS.map(p=>"밑줄 "+p),"질문 수","근거 카드","결과물","점검 통과","점검 미통과","광고 첫 판정 일치"];
+  const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"', lines=[head.map(q).join(",")];
+  reads.forEach(r=>rTexts(r).forEach(t=>{ const c=rChecks(t), p=t.결과물||{};
+    const ad=Array.isArray(p.주장)&&p.처음판정?p.주장.filter(x=>{ const v=p.처음판정["v_"+x.id]; return v===x.참고||(x.다른인정||[]).includes(v); }).length+"/"+p.주장.length:"";
+    lines.push([r.작성,r.이름,r.모둠,t.제목,t.갈래,t.단계,t.완료?"예":"아니오",...R_PENS.map(k=>(t.밑줄||{})[k]||0),(t.질문||[]).filter(x=>String(x||"").trim()).length,(t.근거||[]).length,p.종류||"",
+      c.filter(x=>x.통과===true).length,c.filter(x=>x.통과===false).length,ad].map(q).join(",")); }));
+  dl(lines,"read-and-eat_dashboard.csv");
+}
+const bar=(l,n,t,c,m,v)=>barRow(esc(l),n,t,c,null,v);
+function dl(lines,name){ const el=document.createElement("a"); el.href=URL.createObjectURL(new Blob(["﻿"+lines.join("\n")],{type:"text/csv;charset=utf-8"}));
+  el.download=name; document.body.appendChild(el); el.click(); el.remove(); setTimeout(()=>URL.revokeObjectURL(el.href),1000); }
 
 /* ── 유틸 ── */
 function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }

@@ -112,6 +112,6 @@ GRASPS 활동은 앞으로 만들 때 슬롯별로 따로 생성하지 않고 Ro
   - 알레르기: 원본 표시의 50% 이상에 붙은 번호 `a`, 20~50%는 `p`(게임에서 '레시피 확인'), 20 이상 번호는 버림
   - 기준값: `STD`(시행규칙 별표 3 고등학생 남·여), `std()`(남녀공학 가중 평균). 하루 판정 `nutJudge()`, 안전 관문 `safety()`·`hits()`, 학생 바람 `softCheck()`, 종합 `evaluate()`
   - 1년 시나리오: `DAYS`(달, 브리핑·근거, 계기 목표 `theme.test`, 학생 `guests`의 `hard`/`soft`, 예산 `budget`, 위생일 `hygiene`). 학생은 가상 인물이며 체중 감량 인물은 넣지 않음
-  - 고민 지도: `CONCERNS`(12칸), 학생 기록 `records()`. 결과 파일: `download()`, `activityId: "school-lunch-year"`(교사 대시보드 집계는 아직 없음)
+  - 고민 지도: `CONCERNS`(12칸), 학생 기록 `records()`. 결과 파일: `download()`, `activityId: "school-lunch-year"`(v1.1: 날마다 `영양판정`, 학생 `이유`). 교사 대시보드 `teacher.html`의 `l*` 함수가 읽음. `read-and-eat`(v1.2: 광고 결과물에 `주장`의 참고 판정)은 `r*` 함수가 읽음
   - 저장: localStorage `lunch_year_v1`
 - 시뮬레이터 파라미터 범위: `S_MAX`, 슬라이더 `min/max`, `computeApparent()`(억제 모델)

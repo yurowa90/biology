@@ -10,7 +10,7 @@
   · 식단 작성 고려사항: 같은 규칙 제5조제2항 1~5호 · 알레르기 표시: 제7조제2항 · 위생: [별표 4]
   · 알레르기 유발물질 19종: 식품 등의 표시·광고에 관한 법률 시행규칙 [별표 2](2024. 12. 30. 개정)
   · 메뉴 영양값: 식약처 「전국통합식품영양성분정보(음식)표준데이터」. 중고등학교급식(재료량 기반) 값을 먼저 쓰고, 1인분 중량은
-    자료의 학교급식 1인분 또는 같은 분류 학교급식 1인분의 중앙값(그 밖의 출처일 때). 실제 학교 배식량·레시피와 다를 수 있음
+    자료의 중고등·산업체급식 1인분, 초등학교급식이나 그 밖의 출처면 같은 분류 중고등학교급식 1인분의 중앙값. 실제 학교 배식량·레시피와 다를 수 있음
 -->
 <html lang="ko">
 <head>
@@ -449,7 +449,8 @@ function summary() {
   <div class="map">${CONCERNS.map(c => `<div><b>${esc(c[1])}</b>${esc(c[2])}<span class="rec">${esc(rec[c[0]])}</span></div>`).join("")}</div>
   <div class="su-card su-stack"><h2 class="su-h3">돌아보기</h2>${REFL.map((r, k) => `<label class="su-label" for="rf${k}">${k + 1}. ${esc(r)}</label><textarea class="su-input" id="rf${k}" data-in="refl" data-k="${k}" rows="3">${esc(S.refl[k] || "")}</textarea>`).join("")}</div>
   <div class="su-card su-stack"><h2 class="su-h3">보고서</h2><div class="report" id="rep">${esc(reportText())}</div>
-    <div class="su-row su-noprint"><button class="su-btn" data-act="down">결과 파일 내려받기(JSON)</button><button class="su-btn ghost" data-act="copy">보고서 복사하기</button><button class="su-btn ghost" data-act="print">인쇄하기</button><button class="su-btn ghost" data-act="home">1년 달력 보기</button></div></div></section>`;
+    <div class="su-row su-noprint"><button class="su-btn" data-act="down">결과 파일 내려받기(JSON)</button><button class="su-btn ghost" data-act="copy">보고서 복사하기</button><button class="su-btn ghost" data-act="print">인쇄하기</button><button class="su-btn ghost" data-act="home">1년 달력 보기</button></div>
+    <p class="su-tiny su-muted su-noprint" style="margin:0">내려받은 파일은 선생님께 제출하면 교사 대시보드에 모입니다. 공용 기기라면 내려받은 뒤 처음 화면의 '이 기기에서 내 기록 지우기'를 눌러 주세요.</p></div></section>`;
 }
 /* 고민 지도: 고민마다 이 학생의 1년 기록 한 줄 */
 function mainKind(d) { const n = d.n;
@@ -483,12 +484,13 @@ function reportText() {
   return L.join("\n");
 }
 function download() {
-  const y = yearStats(), out = { app: "급식실의 1년 v1.0", activityId: "school-lunch-year", 작성: new Date().toISOString(), 이름: S.name, 모둠: S.team,
+  const y = yearStats(), out = { app: "급식실의 1년 v1.1", activityId: "school-lunch-year", 작성: new Date().toISOString(), 이름: S.name, 모둠: S.team,
     학교: { 유형: S.school, 남학생비율: S.school === "coed" ? S.male : null, 기준: y.s }, 메뉴은행: BANK.meta,
     날: y.evs.map(e => { const i = DAYS.indexOf(e.day), st = S.days[i]; return { 달: e.day.mon, 제목: e.day.title, 식판: e.ds.map(d => ({ 이름: d.n, 칸: d.s, 알레르기: d.a })),
       대체식: e.day.guests.filter(g => st.alt[g.id]).map(g => g.name), 레시피확인: Object.keys(st.chk).filter(k => st.chk[k]).length, 별점: e.stars, 계기: e.theme, 예산: [e.cost, e.day.budget],
+      영양판정: e.nj ? e.nj.rows.map(r => ({ 항목: r.l, 충족: !!r.ok, 상태: r.ok ? (r.good === false ? "최소 충족" : "충족") : (r.bad || "부족") })) : null,
       영양: e.nj ? Object.fromEntries(["kcal", "pro", "fat", "cho", "ca", "fe", "na", "va", "b1", "b2", "vc", "sug"].map(k => [k, +e.nj.t[k].toFixed(2)])) : null,
-      학생: e.guests.map(x => ({ 이름: x.g.name, 종류: x.g.hard ? "꼭" : "바람", 충족: x.ok })), 포기한것: (st.why || "").trim() }; }),
+      학생: e.guests.map(x => ({ 이름: x.g.name, 종류: x.g.hard ? "꼭" : "바람", 충족: x.ok, 이유: x.why || "" })), 포기한것: (st.why || "").trim() }; }),
     결산: { 계기: y.themes, 대체식: y.alt, 예산: [y.cost, y.budget], 튀김날: y.fried, 전통: y.trad, 세계: y.world, 제철: y.season }, 성찰: REFL.map((r, k) => ({ 질문: r, 답: (S.refl[k] || "").trim() })) };
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: "application/json" }));
   a.download = `급식실의1년_${S.name || "이름없음"}.json`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
@@ -499,12 +501,14 @@ function teacher() {
     <li>1차시: 학교 설정과 영양관리기준 읽기 → 3월·6월·7월 점심. 알레르기 표시와 위생 기준을 짚습니다.</li>
     <li>2차시: 10월·11월·12월 점심 → 1년 결산과 돌아보기. 계기교육(세계 식량의 날, 독도의 날, 동지)과 서로 다른 학생을 다룹니다.</li>
     <li>3차시(선택): 영양교사 인터뷰 또는 모둠 발표. 결과 파일(JSON)로 모둠별 선택을 비교합니다.</li></ol></div>
+  <div class="su-card su-stack su-measure"><h2 class="su-h3">성취기준 연결</h2><p class="su-small su-muted" style="margin:0">2022 개정 과학과 교육과정(교육부 고시 제2022-33호 [별책 9]) 문구입니다. 같은 저장소의 다른 활동 안내와 같은 출처에서 옮겼습니다.</p><div class="su-scroll"><table class="su-table"><tr><th>성취기준</th><th>연결</th><th>이 활동에서</th></tr><tr><td><b>[10과탐2-01-03]</b> 과학 개념을 적용하여 실생활 문제의 해결방안을 창의적으로 고안하고, 필요한 도구를 설계⋅제작할 수 있다.</td><td>중심</td><td>실제 학생들의 조건(알레르기, 식사 원칙, 예산, 계기교육, 영양관리기준)을 동시에 만족하는 식판을 설계하고, 포기한 것을 근거와 함께 밝힌다.</td></tr><tr><td><b>[10과탐2-01-02]</b> 사회적 이슈나 생활 속에서 과학 탐구 문제를 발견하고, 이를 해결하기 위한 과학탐구 활동을 계획하고 수행할 수 있다.</td><td>보조</td><td>급식이라는 생활 속 문제에서 '어떤 조건이 서로 부딪히는가'를 찾아 달마다 설계하고 결과(판정)를 확인해 고친다.</td></tr></table></div><p class="su-tiny su-muted" style="margin:0">기술·가정, 보건, 국어 등과 함께 운영할 때는 해당 교과의 성취기준을 교사가 직접 확인해 넣으세요. 이 안내에는 확인하지 못한 코드를 적지 않았습니다.</p></div>
+  <div class="su-card su-stack su-measure"><h2 class="su-h3">결과 모아 보기</h2><p class="su-small" style="margin:0">학생이 보고서 화면에서 내려받은 결과 파일(JSON)을 <a href="../teacher.html">교사 대시보드</a>에 끌어다 놓으면 '급식실의 1년' 탭에 모입니다. 파일은 교사 기기의 브라우저에만 저장되고 서버로 보내지 않습니다.</p></div>
   <div class="su-card su-stack su-measure"><h2 class="su-h3">근거</h2><ul class="su-small">
     <li>학교급식법 시행규칙 [별표 3] 학교급식의 영양관리기준(2021. 1. 29. 개정): 고등학생 남·여 기준, 연속 5일 평균 평가, 에너지 ±10%, 탄·단·지 비율, 비타민·무기질 권장섭취량 원칙</li>
     <li>같은 규칙 제5조제2항(식단 작성 시 고려사항 1~5호), 제7조제2항(알레르기 유발식품 표시·공지), [별표 4] 위생·안전관리기준</li>
     <li>식품 등의 표시·광고에 관한 법률 시행규칙 [별표 2] Ⅰ.1.가: 알레르기 유발물질 19종(2024. 12. 30. 개정 내용, 2027년 말까지). 2026. 11. 26. 개정으로 2028. 1. 1.부터 참깨·들깨·아몬드·캐슈너트가 더해져 23종. 1번 명칭은 NEIS 표기 '난류'를 쓰되 법령 명칭은 '알류(가금류만)'</li>
     <li>메뉴 이름·알레르기 번호: 경기도 고등학교 급식(NEIS) 10% 표본과 원본 표본 1,260끼. 번호는 그 메뉴에 붙은 표시의 50% 이상에 나온 번호, '?'는 20~50%. 표시가 5끼보다 적은 메뉴(41개)는 한 학교 레시피일 수 있어 번호를 모두 '?'로 둠(우유·두유·요구르트·계란·두부처럼 이름으로 확실한 번호는 확정). 알레르기 학생에게 '?'는 확인 체크로 풀 수 없고 메뉴 교체나 대체식만 됩니다</li>
-    <li>메뉴 영양값: 식약처 「전국통합식품영양성분정보(음식)표준데이터」(공공데이터포털 15100070). 같은 이름이 여러 출처에 있으면 중고등학교급식 → 초등학교급식 → 산업체급식 → 가정식 → 외식 순으로 고름(프랜차이즈 업체 제공 값은 쓰지 않음). 1인분 중량은 학교·단체급식 출처면 자료의 값, 그 밖의 출처면 같은 분류 중·초등학교급식 메뉴의 중앙값. 케이크·찹쌀떡은 한 조각 50 g으로 수업용 가정. 흰밥·잡곡밥 다섯 가지는 1인분을 330 mL(중고등학교급식 밥류 중앙값)로 통일했습니다. 원자료 그대로면 쌀밥 450 mL·보리밥 280 mL라 열량 차이가 곡물이 아니라 양에서 생기기 때문입니다.</li></ul></div>
+    <li>메뉴 영양값: 식약처 「전국통합식품영양성분정보(음식)표준데이터」(공공데이터포털 15100070). 같은 이름이 여러 출처에 있으면 중고등학교급식 → 초등학교급식 → 산업체급식 → 가정식 → 외식 순으로 고름(프랜차이즈 업체 제공 값은 쓰지 않음). 1인분 중량은 중고등·산업체급식 출처면 자료의 값, 초등학교급식이나 그 밖의 출처면 같은 분류 중고등학교급식 메뉴의 중앙값(초등 1인분은 고등학생에게 작아서 쓰지 않음). 케이크·찹쌀떡은 한 조각 50 g으로 수업용 가정. 김구이는 학교급식형 행의 값(100 mL당 25 kcal)이 마른 김으로 볼 수 없어 가정식 분석 행(5 g)을 씀. 흰밥·잡곡밥 다섯 가지는 1인분을 330 mL(중고등학교급식 밥류 중앙값)로 통일했습니다. 원자료 그대로면 쌀밥 450 mL·보리밥 280 mL라 열량 차이가 곡물이 아니라 양에서 생기기 때문입니다.</li></ul></div>
   <div class="su-card su-stack su-measure"><h2 class="su-h3">한계와 주의</h2><ul class="su-small">
     <li>영양값은 표준 레시피의 1인분 값이라 학교 배식량·레시피와 다릅니다. 판정은 학습용이며 실제 급식 평가가 아닙니다.</li>
     <li>우유·과일은 식약처 「원재료성식품」 표준데이터(15100065)에서, 두유·요구르트는 「가공식품」 표준데이터(15100066)에서 가져왔습니다. 과일은 1인 1회 분량 100 g, 우유는 학교 우유 1팩 200 mL(수업용 가정)입니다. 우유급식은 식판과 따로 '우유(선택)' 칸에 담습니다.</li>
