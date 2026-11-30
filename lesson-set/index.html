@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>영양·식생활 수업 세트</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@700;800;900&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* 세 칸 식판: 1 지도안 · 2 수업자료 · 3 수업나눔자료를 나란히 담는다 */
+:root{
+  --bg:#EEF2F3; --tray:#FFFFFF; --well:#E2E8EA; --ink:#15212A; --muted:#55636D; --line:#C9D3D7;
+  --leaf:#2E7A4D; --leaf-bg:#DDEFE3; --salt:#2457A6; --salt-bg:#DFE8F7; --warn:#B8362B; --warn-bg:#F8E1DE;
+  --disp:"Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11181D; --tray:#1A242B; --well:#223039; --ink:#E6EDF0; --muted:#9DADB7; --line:#33444F;
+  --leaf:#6FCB93; --leaf-bg:#1E3A2A; --salt:#86AEF0; --salt-bg:#1D2C46; --warn:#F08A7E; --warn-bg:#40221F; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11181D; --tray:#1A242B; --well:#223039; --ink:#E6EDF0; --muted:#9DADB7; --line:#33444F;
+  --leaf:#6FCB93; --leaf-bg:#1E3A2A; --salt:#86AEF0; --salt-bg:#1D2C46; --warn:#F08A7E; --warn-bg:#40221F; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 56px}
+.wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+a{color:var(--salt);text-underline-offset:3px}
+a:focus-visible{outline:3px solid var(--salt);outline-offset:2px;border-radius:6px}
+header{padding-top:44px;display:flex;flex-direction:column;gap:12px}
+.eyebrow{font:600 13px var(--mono);letter-spacing:.08em;color:var(--leaf)}
+h1{font:900 clamp(32px,5.4vw,52px)/1.2 var(--disp);margin:0;letter-spacing:-.02em;text-wrap:balance}
+h2{font:800 24px/1.3 var(--disp);margin:0}
+.lede{color:var(--muted);max-width:66ch;margin:0;font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:600 13px var(--body);padding:4px 12px;border-radius:999px;background:var(--well)}
+.chip.leaf{background:var(--leaf-bg);color:var(--leaf)} .chip.salt{background:var(--salt-bg);color:var(--salt)} .chip.warn{background:var(--warn-bg);color:var(--warn)}
+.tray{background:var(--tray);border:1px solid var(--line);border-radius:28px;padding:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.well{background:var(--well);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.no{font:600 44px/1 var(--mono);color:var(--leaf)}
+.well p{margin:0;font-size:15px;color:var(--muted)}
+.well ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:14.5px}
+.well li a{font-weight:600}
+.well li small{display:block;color:var(--muted);font-size:13px}
+.go{margin-top:auto;display:inline-block;text-align:center;font:700 15px var(--body);padding:11px 16px;border-radius:12px;background:var(--ink);color:var(--bg);text-decoration:none}
+.go:focus-visible{outline:3px solid var(--salt)}
+.map{background:var(--tray);border:1px solid var(--line);border-radius:20px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:14.5px}
+th,td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid var(--line)}
+th{font:700 13px var(--body);color:var(--muted);background:var(--well)}
+tr:last-child td{border-bottom:0}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dl{display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:var(--leaf-bg);border-radius:18px;padding:18px 20px}
+.dl p{margin:0;flex:1 1 320px}
+@media (max-width:880px){.tray{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <nav style="font-size:14px"><a href="../index.html">← 처음 화면</a></nav>
+  <div class="eyebrow">통합과학2 · 과학과 미래 사회 × 영양·식생활 · 고1 4차시</div>
+  <h1>읽고, 따지고, 식탁을 바꿔요<br>수업 세트</h1>
+  <p class="lede">수업지도안, 수업자료, 수업나눔자료를 한곳에 모았습니다. 지도안의 '프레젠테이션 번호'와 수업 슬라이드 번호, 학생 활동지의 차시가 모두 같습니다.</p>
+  <div class="chips"><span class="chip leaf">데이터 분석</span><span class="chip salt">세계시민</span><span class="chip warn">당·나트륨 자기관리</span><span class="chip">독서에서 시작</span></div>
+</header>
+
+<div class="tray">
+  <section class="well" id="plan" aria-labelledby="h-plan">
+    <div class="no">1</div><h2 id="h-plan">수업지도안</h2>
+    <p>학교 「교수·학습 지도안」 양식(한글). 1차시는 세안, 2~4차시는 약안이며 각 2쪽입니다.</p>
+    <ul>
+      <li><a href="1-lesson-plan/통합과학2_영양식생활_지도안_1차시.hwp">1차시 지도안(세안)</a><small>같은 점심, 다른 나라 — 주장 검증</small></li>
+      <li><a href="1-lesson-plan/통합과학2_영양식생활_지도안_2차시.hwp">2차시 지도안</a><small>당·나트륨 정책, 나라 옮겨 보기</small></li>
+      <li><a href="1-lesson-plan/통합과학2_영양식생활_지도안_3차시.hwp">3차시 지도안</a><small>데이터로 내 식탁의 당·나트륨 읽기</small></li>
+      <li><a href="1-lesson-plan/통합과학2_영양식생활_지도안_4차시.hwp">4차시 지도안</a><small>당·나트륨을 줄인 세계 식량의 날 급식</small></li>
+      <li><a href="1-lesson-plan/통합과학2_영양식생활_단원지도계획_4차시.hwpx">단원 지도 계획(HWPX)</a><small>역량·성취기준·읽기 자료·용어 20개·평가와 윤리</small></li>
+    </ul>
+  </section>
+  <section class="well" id="materials" aria-labelledby="h-mat">
+    <div class="no">2</div><h2 id="h-mat">수업자료</h2>
+    <p>교사가 띄우는 슬라이드, 학생이 쓰는 웹앱, 종이로 쓰는 활동지입니다.</p>
+    <ul>
+      <li><a href="../activities/lesson-deck.html">수업 슬라이드 28장</a><small>←/→ 넘기기 · N 발표자 노트 · F 전체 화면</small></li>
+      <li><a href="2-materials/worksheets.html">학생 활동지(A4 4장)</a><small>인쇄 단추 하나로 차시별 한 장씩</small></li>
+      <li><a href="../activities/read-and-eat.html">책장 옆 식탁</a><small>1·2차시 · 읽기, 주장 판정, 나라 옮겨 보기</small></li>
+      <li><a href="../activities/nutrition-clinic.html">식탁 상담소</a><small>3차시 · % 기준치, 7일 기록, AI 알림 판정</small></li>
+      <li><a href="../activities/school-lunch-year.html">급식실의 1년</a><small>4차시 · 10월 세계 식량의 날 급식 설계</small></li>
+      <li><a href="../teacher.html">교사 대시보드</a><small>전 차시 · 판정 분포와 학급 결과</small></li>
+    </ul>
+  </section>
+  <section class="well" id="sharing" aria-labelledby="h-share">
+    <div class="no">3</div><h2 id="h-share">수업나눔자료</h2>
+    <p>영양교사 대상 연수(90분). 수업 흐름, 영양교사가 들어오면 달라지는 장면, 판정 체험, 국 나트륨 데이터, 평가·윤리·한계를 담았습니다.</p>
+    <ul>
+      <li><a href="3-sharing/index.html">식판 위의 과학: 수업나눔 연수 자료</a><small>참여자 기기로 바로 열어 판정 체험</small></li>
+    </ul>
+    <a class="go" href="3-sharing/index.html">연수 자료 열기</a>
+  </section>
+</div>
+
+<section aria-labelledby="h-map" style="display:flex;flex-direction:column;gap:12px">
+  <h2 id="h-map">차시별로 맞춰 보기</h2>
+  <div class="map"><table>
+    <thead><tr><th>차시</th><th>읽기로 시작</th><th>슬라이드</th><th>웹앱</th><th>활동지</th><th>중심 역량</th></tr></thead>
+    <tbody>
+      <tr><td>1 (세안)</td><td>마놀린 48호 「소아비만의 위험성」</td><td class="n">1–8</td><td>책장 옆 식탁</td><td>1쪽: 숫자 탐정, 주장 판정표, 출구 카드</td><td>데이터 분석</td></tr>
+      <tr><td>2</td><td>『지리 레시피』 1장 소금·설탕</td><td class="n">9–16</td><td>책장 옆 식탁</td><td>2쪽: 나라 옮겨 보기 다섯 칸, 말 바꾸기</td><td>세계시민</td></tr>
+      <tr><td>3</td><td>『요리 생물학』 1강 단맛</td><td class="n">17–23</td><td>식탁 상담소</td><td>3쪽: % 기준치, 7일 기록, AI 알림, 실행 의도</td><td>자기관리 · 데이터</td></tr>
+      <tr><td>4</td><td>『오늘 급식은 과학입니다』 2장</td><td class="n">24–28</td><td>급식실의 1년</td><td>4쪽: 내 식판, 포기한 것, 학급 약속, 성찰</td><td>자기관리 · 세계시민</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<div class="dl">
+  <p><b>한꺼번에 받기</b> · 세 가지 세트를 폴더 셋(1_수업지도안, 2_수업자료, 3_수업나눔자료)으로 묶은 zip입니다. 활동지와 연수 자료는 PDF도 들어 있습니다.</p>
+  <a class="go" style="margin:0" href="lesson-set.zip">zip 내려받기</a>
+</div>
+</div>
+</body>
+</html>

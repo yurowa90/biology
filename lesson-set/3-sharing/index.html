@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>식판 위의 과학 수업나눔</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;800;900&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* 레이아웃: 스테인리스 식판 같은 차가운 바탕 위에, 영양정보 표 형식의 요약과 칸 나뉜 식판 격자로 수업을 펼친다 */
+:root{
+  --bg:#EEF2F3; --tray:#FFFFFF; --well:#E2E8EA; --ink:#15212A; --muted:#55636D; --line:#C9D3D7;
+  --leaf:#2E7A4D; --leaf-bg:#DDEFE3; --salt:#2457A6; --salt-bg:#DFE8F7; --warn:#B8362B; --warn-bg:#F8E1DE; --grain:#8A6414; --grain-bg:#F4EAD0; --lav:#5B45A8; --lav-bg:#E9E4F7;
+  --disp:"Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11181D; --tray:#1A242B; --well:#223039; --ink:#E6EDF0; --muted:#9DADB7; --line:#33444F;
+  --leaf:#6FCB93; --leaf-bg:#1E3A2A; --salt:#86AEF0; --salt-bg:#1D2C46; --warn:#F08A7E; --warn-bg:#40221F; --grain:#E0BC66; --grain-bg:#3A3018; --lav:#B7A6F2; --lav-bg:#2D2747; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11181D; --tray:#1A242B; --well:#223039; --ink:#E6EDF0; --muted:#9DADB7; --line:#33444F;
+  --leaf:#6FCB93; --leaf-bg:#1E3A2A; --salt:#86AEF0; --salt-bg:#1D2C46; --warn:#F08A7E; --warn-bg:#40221F; --grain:#E0BC66; --grain-bg:#3A3018; --lav:#B7A6F2; --lav-bg:#2D2747; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.7 var(--body);margin:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+.wrap{max-width:1080px;margin:0 auto}
+h1,h2,h3{font-family:var(--disp);line-height:1.25;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,6vw,58px);font-weight:900;letter-spacing:-.02em}
+h2{font-size:clamp(24px,3.4vw,32px);font-weight:800}
+h3{font-size:19px;font-weight:800}
+p{margin:0} a{color:var(--salt);text-underline-offset:3px} a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--salt);outline-offset:2px;border-radius:6px}
+.eyebrow{font:600 13px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--leaf)}
+.lede{font-size:18px;color:var(--muted);max-width:62ch}
+section{padding-block:56px 8px;display:flex;flex-direction:column;gap:20px}
+.sechead{display:flex;flex-direction:column;gap:8px;max-width:70ch}
+.sechead p{color:var(--muted)}
+/* 히어로: 제목 + 영양정보 표 */
+.hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:40px;align-items:start;padding-block:56px 8px}
+.hero .txt{display:flex;flex-direction:column;gap:18px;min-width:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:600 13px var(--body);padding:4px 12px;border-radius:999px;background:var(--well);color:var(--ink)}
+.chip.leaf{background:var(--leaf-bg);color:var(--leaf)} .chip.salt{background:var(--salt-bg);color:var(--salt)} .chip.warn{background:var(--warn-bg);color:var(--warn)} .chip.grain{background:var(--grain-bg);color:var(--grain)} .chip.lav{background:var(--lav-bg);color:var(--lav)}
+.facts{background:var(--tray);border:3px solid var(--ink);padding:14px 16px;font-family:var(--body);min-width:0}
+.facts .ft{font:900 26px var(--disp);border-bottom:8px solid var(--ink);padding-bottom:4px}
+.facts .sv{font-size:13px;border-bottom:1px solid var(--ink);padding:4px 0;display:flex;justify-content:space-between;gap:12px}
+.facts .row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:5px 0;font-size:15px}
+.facts .row b{font-weight:700} .facts .row.thick{border-bottom:4px solid var(--ink)}
+.facts .row span:last-child{font:600 14px var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.facts .sub{padding-left:14px}
+.facts .note{font-size:12px;color:var(--muted);padding-top:6px;line-height:1.5}
+/* 식판 격자 */
+.tray{background:var(--tray);border-radius:28px;padding:14px;display:grid;gap:12px;border:1px solid var(--line)}
+.well{background:var(--well);border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.tray.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tray.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.well .k{font:600 12px var(--mono);letter-spacing:.06em;color:var(--muted)}
+.well ul{margin:0;padding-left:18px} .well li{margin:2px 0}
+.small{font-size:14px} .muted{color:var(--muted)}
+/* 표 */
+.tbl{overflow-x:auto;border-radius:16px;border:1px solid var(--line);background:var(--tray)}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:14.5px}
+th,td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid var(--line)}
+th{font:700 13px var(--body);color:var(--muted);background:var(--well)}
+tr:last-child td{border-bottom:0}
+td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* 연수 시간표 */
+.timeline{display:flex;flex-direction:column;gap:0;background:var(--tray);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.slot{display:grid;grid-template-columns:110px minmax(0,1fr) minmax(0,.8fr);gap:18px;padding:18px 20px;border-bottom:1px solid var(--line)}
+.slot:last-child{border-bottom:0}
+.slot .t{font:600 15px var(--mono);font-variant-numeric:tabular-nums;color:var(--leaf)}
+.slot .t small{display:block;color:var(--muted);font-size:12px}
+.slot .mat{font-size:14px;color:var(--muted)}
+/* 판정 체험 */
+.judge{display:flex;flex-direction:column;gap:12px}
+.claim{background:var(--tray);border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:center}
+.claim .q{font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts button{font:600 14px var(--body);padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opts button[aria-pressed="true"]{border-color:var(--ink);background:var(--well)}
+.claim .ans{grid-column:1/-1;font-size:14.5px;border-top:1px dashed var(--line);padding-top:10px}
+.stamp{display:inline-block;font:800 14px var(--disp);padding:2px 10px;border:2.5px solid currentColor;border-radius:8px;transform:rotate(-4deg);margin-right:8px}
+.v-fact{color:var(--leaf)} .v-exag{color:var(--grain)} .v-false{color:var(--warn)} .v-hold{color:var(--muted)} .v-op{color:var(--lav)}
+.btn{font:700 15px var(--body);padding:10px 18px;border-radius:12px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;text-decoration:none;display:inline-block}
+.btn.ghost{background:transparent;color:var(--ink)}
+/* 나트륨 막대 */
+.chart{background:var(--tray);border:1px solid var(--line);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.bar{display:grid;grid-template-columns:110px minmax(0,1fr) 84px;gap:12px;align-items:center;font-size:14.5px}
+.bar .nm{font-weight:600;text-align:right}
+.bar .tr{position:relative;height:22px;background:var(--well);border-radius:6px}
+.bar .fl{position:absolute;inset:0 auto 0 0;border-radius:6px;background:var(--salt)}
+.bar .fl.over{background:var(--warn)}
+.bar .v{font:600 14px var(--mono);font-variant-numeric:tabular-nums}
+.ref{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--ink)}
+.axis{display:grid;grid-template-columns:110px minmax(0,1fr) 84px;gap:12px;font:500 12px var(--mono);color:var(--muted)}
+.axis .sc{position:relative;height:16px}
+.axis .sc span{position:absolute;transform:translateX(-50%)}
+.callout{border-left:4px solid var(--leaf);background:var(--leaf-bg);padding:14px 18px;border-radius:0 14px 14px 0}
+.callout.warn{border-color:var(--warn);background:var(--warn-bg)}
+.links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.link{background:var(--tray);border:1px solid var(--line);border-radius:16px;padding:16px 18px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:4px}
+.link:hover{border-color:var(--ink)}
+.link b{font-family:var(--disp);font-size:17px}
+.link span{font-size:13.5px;color:var(--muted)}
+.refs{font-size:13.5px;color:var(--muted);padding-left:20px;display:flex;flex-direction:column;gap:4px}
+details{background:var(--tray);border:1px solid var(--line);border-radius:16px;padding:14px 18px}
+summary{cursor:pointer;font-weight:700}
+@media (max-width:860px){
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .tray.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tray.three{grid-template-columns:minmax(0,1fr)} .links{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .slot{grid-template-columns:minmax(0,1fr);gap:6px}
+}
+@media (max-width:520px){
+  .links{grid-template-columns:minmax(0,1fr)}
+  .tray.four{grid-template-columns:minmax(0,1fr)}
+  .bar,.axis{grid-template-columns:76px minmax(0,1fr) 70px}
+  .claim{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:no-preference){.bar .fl{transition:width .8s ease}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<nav style="padding-top:20px;font-size:14px"><a href="../index.html">← 수업 세트(지도안 · 수업자료 · 수업나눔자료)</a></nav>
+
+<header class="hero">
+  <div class="txt">
+    <div class="eyebrow">영양교사 대상 수업나눔 연수 자료</div>
+    <h1>식판 위의 과학:<br>읽고, 따지고, 식탁을 바꾸는 4차시</h1>
+    <p class="lede">통합과학2 「과학과 미래 사회」 단원을 영양·식생활 교육과 엮은 수업입니다. 교과교사가 설계한 지도안과 수업 슬라이드, 웹앱을 그대로 공개하고, 영양교사가 어느 장면에 들어오면 수업이 달라지는지를 함께 따져 봅니다.</p>
+    <div class="meta">
+      <span class="chip leaf">데이터 분석</span><span class="chip salt">세계시민</span><span class="chip warn">당·나트륨 자기관리</span>
+      <span class="chip">고1 · 4차시 · 1인 1기기</span><span class="chip">연수 90분</span>
+    </div>
+    <div class="meta">
+      <a class="btn" href="../../activities/lesson-deck.html" target="_blank" rel="noopener">수업 슬라이드 열기</a>
+      <a class="btn ghost" href="../index.html#plan">지도안 파일(HWP)</a>
+    </div>
+  </div>
+  <aside class="facts" aria-label="이 수업의 영양정보">
+    <div class="ft">영양정보</div>
+    <div class="sv"><span>총 내용량 4차시(200분)</span><span>1인 1기기</span></div>
+    <div class="row thick"><b>읽기 자료</b><span>5편</span></div>
+    <div class="row"><span>기사(마놀린 48호)</span><span>1</span></div>
+    <div class="row"><span>책 단락(교사 발췌)</span><span>4</span></div>
+    <div class="row"><b>웹앱</b><span>4종</span></div>
+    <div class="row"><b>판정할 주장</b><span>10개</span></div>
+    <div class="row"><b>데이터 활동</b><span>4회</span></div>
+    <div class="row sub"><span>% 기준치 계산</span><span>당 38% · 나트륨 85%</span></div>
+    <div class="row sub"><span>7일 기록 그래프</span><span>기준 2,300 mg</span></div>
+    <div class="row sub"><span>급식 한 끼 나트륨</span><span>참고 767 mg</span></div>
+    <div class="row thick"><b>학생 체중·BMI 입력</b><span>0</span></div>
+    <div class="note">% 값은 앱 속 수업용 가상 라벨 기준입니다. 학생 개인의 신체·건강 정보는 어느 차시에서도 묻지 않습니다.</div>
+  </aside>
+</header>
+
+<!-- 1 왜 영양교사인가 -->
+<section id="why">
+  <div class="sechead">
+    <div class="eyebrow">왜 함께 하나</div>
+    <h2>급식실은 이미 매일 열리는 과학 실험실입니다</h2>
+    <p>영양교사의 식생활 지도는 법이 정한 직무이고, 통합과학의 「과학과 미래 사회」는 과학 관련 사회적 쟁점(SSI)과 데이터 판단을 다룹니다. 두 자리가 만나는 곳이 학생이 매일 받는 식판입니다.</p>
+  </div>
+  <div class="tray three">
+    <div class="well"><div class="k">법령</div><h3>식생활 지도는 학교의 일</h3><p class="small">학교급식법 제13조는 학교의 장이 올바른 식생활습관 형성 등을 위해 학생에게 식생활 지도를 하도록 정합니다. 같은 법 시행령 제8조는 영양교사의 직무로 식단 작성, 식생활 지도와 영양 상담을 둡니다.</p></div>
+    <div class="well"><div class="k">교육과정</div><h3>성취기준과 맞닿는 곳</h3><p class="small">[10통과2-03-04] SSI와 과학 윤리 논증, [10통과2-03-02] 빅데이터 활용의 장점과 문제점, [10통과2-03-03] AI 등 과학기술의 유용성과 한계. 급식 데이터와 AI 식단 추천은 세 기준을 모두 건드립니다.</p></div>
+    <div class="well"><div class="k">현실</div><h3>숫자가 말해 주는 필요</h3><p class="small">2025년 학생 건강검사 표본통계(교육부, 보도 경유)에서 과체중과 비만을 합친 학생 '비만군'은 29.7%(초 29.7, 중 28.2, 고 31.0%)입니다. 이 수업은 이 숫자를 학생 개인의 문제가 아닌 먹거리 환경의 문제로 읽게 합니다.</p></div>
+  </div>
+</section>
+
+<!-- 2 수업 한눈에 -->
+<section id="plan">
+  <div class="sechead">
+    <div class="eyebrow">수업 한눈에</div>
+    <h2>네 칸 식판: 차시마다 읽기에서 시작합니다</h2>
+    <p>모든 차시의 도입은 '읽기로 시작'입니다. 책 본문은 자료에 싣지 않고, 교사가 고른 짧은 단락을 쪽수와 함께 읽습니다(저작권법 제28조 인용, 제37조 출처 표시).</p>
+  </div>
+  <div class="tray four">
+    <div class="well"><div class="k">1차시 · 세안 · 슬라이드 1–8</div><h3>같은 점심, 다른 나라</h3>
+      <p class="small"><b>읽기</b> 마놀린 48호 「소아비만의 위험성」</p>
+      <ul class="small"><li>숫자의 기준연도·대상·기준 묻기</li><li>근거 수준 사다리</li><li>주장 10개 판정(처음 판정 잠금 → 참고 판정 → 바뀐 생각)</li></ul>
+      <div class="meta"><span class="chip leaf">데이터 분석</span></div></div>
+    <div class="well"><div class="k">2차시 · 슬라이드 9–16</div><h3>당·나트륨 정책, 나라 옮겨 보기</h3>
+      <p class="small"><b>읽기</b> 『지리 레시피』 1장 소금·설탕</p>
+      <ul class="small"><li>에너지 저장과 절약 유전자 논쟁</li><li>칠레·멕시코·영국·일본·태평양 비교</li><li>우리 학교로 옮기기(형평·낙인)</li></ul>
+      <div class="meta"><span class="chip salt">세계시민</span></div></div>
+    <div class="well"><div class="k">3차시 · 슬라이드 17–23</div><h3>데이터로 내 식탁 읽기</h3>
+      <p class="small"><b>읽기</b> 『요리 생물학』 1강 단맛</p>
+      <ul class="small"><li>영양표시 % 기준치 계산</li><li>7일 기록: 상관과 인과</li><li>AI 알림을 데이터로 판정, 실행 의도</li></ul>
+      <div class="meta"><span class="chip warn">자기관리</span><span class="chip leaf">데이터</span></div></div>
+    <div class="well"><div class="k">4차시 · 슬라이드 24–28</div><h3>세계 식량의 날 급식 설계</h3>
+      <p class="small"><b>읽기</b> 『오늘 급식은 과학입니다』 2장 카레</p>
+      <ul class="small"><li>나트륨 참고값 안에서 세계 음식 넣기</li><li>포기한 것과 이유</li><li>학급 저감 약속, 단원 성찰</li></ul>
+      <div class="meta"><span class="chip warn">자기관리</span><span class="chip salt">세계시민</span></div></div>
+  </div>
+</section>
+
+<!-- 3 영양교사의 자리 -->
+<section id="roles">
+  <div class="sechead">
+    <div class="eyebrow">협력 지점</div>
+    <h2>영양교사가 들어오면 달라지는 장면</h2>
+    <p>교과교사 혼자서도 진행할 수 있게 설계했습니다. 아래는 영양교사가 함께할 때 근거의 질이 가장 크게 올라가는 지점입니다. 한 차시만 협력해도 됩니다.</p>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>차시</th><th>수업 장면</th><th>영양교사의 기여</th><th>준비물(가벼운 것부터)</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>주장 판정에서 '일본에는 비만 어린이가 거의 없다' 같은 주장이 갈릴 때</td><td>급식·식육 정책을 아는 사람으로서 판정 근거를 보태고, 숫자와 정책 효과를 구분하게 돕기</td><td>일본 식육기본법(2005) 한 줄 소개</td></tr>
+      <tr><td>2</td><td>나라의 당·나트륨 정책을 우리 학교로 옮길 때</td><td>매점·급식에서 실제로 바꿀 수 있는 것과 없는 것 알려 주기. 학교급식법 시행규칙 제5조의 '염분·유지류·단순당류 또는 식품첨가물 등을 과다하게 사용하지 않을 것' 조항 설명</td><td>우리 학교 매점 품목 목록</td></tr>
+      <tr><td>3</td><td>영양표시 % 기준치를 계산하고 식단을 다시 짤 때</td><td>당류와 첨가당, 1일 영양성분 기준치(당류 100 g, 나트륨 2,000 mg)와 만성질환위험감소섭취량(나트륨 2,300 mg)의 차이 짚기</td><td>실제 가공식품 포장지 2~3개</td></tr>
+      <tr><td>4</td><td>학생이 급식 한 끼를 설계하고 '포기한 것'을 쓸 때</td><td>실제 식단 작성의 제약(단가, 조리 인력, 알레르기 대체식, 학생 기호)을 들려주고 학생 식판에 피드백하기. 학급 약속을 실제 급식 운영과 연결</td><td>이번 달 우리 학교 식단표</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout warn"><p><b>짚어 둘 점.</b> 앱의 '한 끼 나트륨 참고값 767 mg'은 하루 2,300 mg을 3으로 나눈 수업용 기준입니다. 학교급식법 시행규칙 [별표 3] 영양관리기준에는 나트륨 기준이 없습니다. 교육청별 지침이나 학교의 운영 기준이 있다면 영양교사가 그 값으로 바꿔 안내하는 것이 더 정확합니다.</p></div>
+</section>
+
+<!-- 4 판정 체험 -->
+<section id="judge">
+  <div class="sechead">
+    <div class="eyebrow">연수 여는 활동 · 5분</div>
+    <h2>먼저 판정해 보세요</h2>
+    <p>1차시 학생 활동을 연수 참여자가 그대로 해 봅니다. 도장 다섯 개 가운데 하나를 고른 뒤 '근거 보기'를 누르세요. 고른 답은 저장되지 않습니다.</p>
+  </div>
+  <div class="meta small"><span class="stamp v-fact">사실</span><span class="stamp v-exag">과장</span><span class="stamp v-false">거짓</span><span class="stamp v-hold">판단 보류</span><span class="stamp v-op">의견</span></div>
+  <div class="judge" id="judge-list"></div>
+</section>
+
+<!-- 5 데이터 -->
+<section id="data">
+  <div class="sechead">
+    <div class="eyebrow">4차시 데이터 · 국 한 그릇의 나트륨</div>
+    <h2>국 하나로 한 끼 참고값을 넘기도 합니다</h2>
+    <p>앱 「급식실의 1년」이 쓰는 메뉴 데이터(식약처 전국통합식품영양성분정보 표준데이터, 중고등 1인분)의 값입니다. 학생들은 이 막대를 보고 무엇을 바꾸고 무엇을 포기할지 정합니다. 영양교사에게는 익숙한 숫자이지만, 학생에게는 처음 보는 근거입니다.</p>
+  </div>
+  <div class="chart" role="img" aria-label="국 8종의 1인분 나트륨. 콩나물국 371, 쇠고기미역국 434, 된장찌개 572, 육개장 668, 부대찌개 692, 마라탕 752, 바지락미역국 912, 쌀국수 2057 밀리그램. 한 끼 참고값 767 밀리그램.">
+    <div id="bars"></div>
+    <div class="axis"><span></span><div class="sc" id="axis"></div><span></span></div>
+    <p class="small muted">세로선은 한 끼 참고값 767 mg(하루 2,300 mg의 3분의 1). 빨간 막대는 국 하나로 참고값을 넘는 메뉴입니다. 김치를 곁들이면 배추김치 301 mg, 깍두기 492 mg이 더해집니다.</p>
+  </div>
+</section>
+
+<!-- 6 연수 진행안 -->
+<section id="agenda">
+  <div class="sechead">
+    <div class="eyebrow">연수 진행안 · 90분</div>
+    <h2>수업나눔은 이렇게 진행합니다</h2>
+    <p>수업 영상 대신 슬라이드와 앱을 직접 만져 보는 방식입니다. 참여자는 기기 하나씩 준비합니다.</p>
+  </div>
+  <div class="timeline">
+    <div class="slot"><div class="t">0–10<small>10분</small></div><div><b>여는 활동: 판정 도장</b><p class="small">위의 주장 다섯 개를 판정하고, 가장 의견이 갈린 문장을 함께 봅니다. 이 경험이 1차시 학생 경험과 같습니다.</p></div><div class="mat">이 페이지 '먼저 판정해 보세요'</div></div>
+    <div class="slot"><div class="t">10–35<small>25분</small></div><div><b>1차시 세안 따라가기</b><p class="small">슬라이드 1–8을 발표자 노트(N 키)와 함께 시연합니다. 참여자는 「책장 옆 식탁」에서 주장 두세 개를 직접 판정하고, 처음 판정을 잠근 뒤 참고 판정과 비교합니다.</p></div><div class="mat">수업 슬라이드 1–8, 책장 옆 식탁, 지도안 1차시</div></div>
+    <div class="slot"><div class="t">35–55<small>20분</small></div><div><b>2~4차시 둘러보기와 협력 지점 토의</b><p class="small">모둠별로 한 차시를 맡아 '영양교사가 들어오면 달라지는 장면' 표에 한 줄을 더합니다. 질문: 우리 학교에서는 무엇이 가능하고 무엇이 어려운가?</p></div><div class="mat">슬라이드 9–28, 식탁 상담소, 급식실의 1년</div></div>
+    <div class="slot"><div class="t">55–75<small>20분</small></div><div><b>우리 학교 식단으로 바꿔 보기</b><p class="small">이번 달 우리 학교 식단표에서 국 하나를 골라 나트륨을 찾고, 4차시 '포기한 것과 이유'를 참여자가 직접 써 봅니다. 학생에게 보여 줄 수 있는 우리 학교 데이터가 무엇인지 정리합니다.</p></div><div class="mat">학교 식단표, 이 페이지 나트륨 막대</div></div>
+    <div class="slot"><div class="t">75–90<small>15분</small></div><div><b>성찰과 질문</b><p class="small">세 역량 가운데 우리 학교 학생에게 가장 필요한 것 하나와, 다음 학기에 함께 해 볼 차시 하나를 적습니다.</p></div><div class="mat">'만약 ~하면 ~하겠다' 한 줄</div></div>
+  </div>
+</section>
+
+<!-- 7 평가 -->
+<section id="assess">
+  <div class="sechead">
+    <div class="eyebrow">평가</div>
+    <h2>세 역량은 산출물로 확인합니다</h2>
+    <p>건강 행동 자체(무엇을 먹었는가)는 평가하지 않습니다. 근거를 다루는 방식과 계획의 구체성을 봅니다.</p>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>역량</th><th>증거(산출물)</th><th>잘하고 있다는 신호</th><th>도움이 필요한 신호</th></tr></thead>
+    <tbody>
+      <tr><td><span class="chip leaf">데이터 분석</span></td><td>주장 검증 보고서, % 기준치 계산, 7일 기록 해석</td><td>숫자를 인용할 때 기준연도·대상을 함께 쓴다. 상관을 인과로 단정하지 않는다</td><td>'연구에 나왔으니 사실'처럼 근거 수준을 따지지 않는다</td></tr>
+      <tr><td><span class="chip salt">세계시민</span></td><td>나라 옮겨 보기 보고서</td><td>소득·제도·문화 차이를 들어 정책 효과가 달라질 수 있음을 설명하고, 영향을 받는 사람의 입장을 쓴다</td><td>'그 나라 사람들은 원래…'처럼 개인이나 집단을 탓한다</td></tr>
+      <tr><td><span class="chip warn">자기관리</span></td><td>식단 재설계, 실행 의도, 급식 설계와 포기한 것</td><td>'만약 학원 끝나고 편의점에 가면 물을 고르겠다'처럼 상황과 행동을 묶는다</td><td>'건강하게 먹겠다'처럼 상황 없는 다짐에 머문다</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small muted">실행 의도('만약 ~이면 ~하겠다')는 목표만 세울 때보다 목표 달성을 돕는다는 메타분석 결과가 있습니다(Gollwitzer & Sheeran, 2006, 94개 독립 검증, 효과 크기 d = 0.65). 다만 이 수업에서 학생의 섭취 변화를 측정하지는 않았으므로, 이 수업의 효과로 말할 수는 없습니다.</p>
+</section>
+
+<!-- 8 윤리 -->
+<section id="ethics">
+  <div class="sechead">
+    <div class="eyebrow">윤리와 안전</div>
+    <h2>지키는 다섯 가지</h2>
+  </div>
+  <div class="tray three">
+    <div class="well"><h3>몸을 재지 않습니다</h3><p class="small">학생의 키·몸무게·BMI를 어느 앱에서도 입력받지 않습니다. 사례는 모두 앱 속 가상 인물(준서, 민재)입니다.</p></div>
+    <div class="well"><h3>사람을 먼저 씁니다</h3><p class="small">'비만인' 대신 '비만이 있는 사람'. 2차시에 낙인 없는 말로 바꾸는 활동을 넣었습니다.</p></div>
+    <div class="well"><h3>건강 정보는 AI에 넣지 않습니다</h3><p class="small">알레르기·질병은 개인정보 보호법 제23조의 민감정보입니다. 실제 AI 서비스에 입력하지 않도록 지도합니다.</p></div>
+    <div class="well"><h3>알레르기는 진료가 아닙니다</h3><p class="small">앱의 알레르기 번호는 일반 정보입니다. 알레르기 유발물질 표시 대상은 현재 19종이며, 2028년부터 23종으로 늘어납니다.</p></div>
+    <div class="well"><h3>책 본문은 싣지 않습니다</h3><p class="small">서지와 읽기 질문만 공개하고, 교사가 고른 단락은 수업 기기에만 저장됩니다.</p></div>
+    <div class="well"><h3>숫자는 출처와 함께</h3><p class="small">슬라이드의 모든 수치 아래에 출처를 적었습니다. 학생도 숫자를 인용할 때 같은 규칙을 씁니다.</p></div>
+  </div>
+</section>
+
+<!-- 9 한계 -->
+<section id="limits">
+  <div class="sechead">
+    <div class="eyebrow">함께 따져 볼 한계</div>
+    <h2>아직 확인되지 않은 것</h2>
+  </div>
+  <div class="tray three">
+    <div class="well"><h3>실행 전입니다</h3><p class="small">이 지도안은 교실에서 실행해 결과를 모은 수업이 아닙니다. 차시당 시간 배분, 특히 1차시 주장 10개 판정(22분)이 빠듯한지 실제 수업으로 확인해야 합니다.</p></div>
+    <div class="well"><h3>책과 나트륨의 연결이 약합니다</h3><p class="small">목차로 보면 당은 『지리 레시피』 설탕 장과 『요리 생물학』 단맛 장에 분명하지만, 나트륨을 직접 다루는 곳은 소금 한 꼭지뿐입니다. 『오늘 급식은 과학입니다』의 5장(햄·소시지)이 나트륨을 다루는지는 실물로 확인이 필요합니다.</p></div>
+    <div class="well"><h3>정책 효과는 대부분 관찰 연구입니다</h3><p class="small">칠레 경고 표시(고당 음료 구매 23.7% 감소), 멕시코 가당 음료세(첫해 구매 평균 6% 감소), 영국 부담금(10~11세 여학생 비만 상대 약 8% 감소)은 대상과 효과가 한정적입니다. 수업도 그 한계를 그대로 읽게 했습니다.</p></div>
+  </div>
+</section>
+
+<!-- 10 링크 -->
+<section id="links">
+  <div class="sechead">
+    <div class="eyebrow">바로 가기</div>
+    <h2>수업 자료</h2>
+  </div>
+  <div class="links">
+    <a class="link" href="../../activities/lesson-deck.html" target="_blank" rel="noopener"><b>수업 슬라이드</b><span>28장 · ←/→ 넘기기, N 발표자 노트, F 전체 화면</span></a>
+    <a class="link" href="../../activities/read-and-eat.html" target="_blank" rel="noopener"><b>책장 옆 식탁</b><span>1·2차시 · 읽기, 밑줄, 주장 판정, 나라 옮겨 보기</span></a>
+    <a class="link" href="../../activities/nutrition-clinic.html" target="_blank" rel="noopener"><b>식탁 상담소</b><span>3차시 · % 기준치, 7일 기록, AI 알림 판정</span></a>
+    <a class="link" href="../../activities/school-lunch-year.html" target="_blank" rel="noopener"><b>급식실의 1년</b><span>4차시 · 10월 세계 식량의 날 급식 설계</span></a>
+    <a class="link" href="../../teacher.html" target="_blank" rel="noopener"><b>교사 대시보드</b><span>전 차시 · 판정 분포, '꼭' 조건, 학급 결과</span></a>
+    <a class="link" href="../2-materials/worksheets.html" target="_blank" rel="noopener"><b>학생 활동지</b><span>인쇄용 A4 4장 · 기기가 부족한 교실용</span></a>
+    <a class="link" href="../index.html#plan"><b>지도안과 단원 계획</b><span>HWP 1~4차시(1차시 세안), HWPX 단원 계획</span></a>
+    <a class="link" href="../index.html"><b>수업 세트 표지</b><span>지도안 · 수업자료 · 수업나눔자료 한곳에</span></a>
+  </div>
+  <details>
+    <summary>읽기 자료와 주요 근거 문헌</summary>
+    <ol class="refs" style="margin-top:12px">
+      <li>마놀린(MANOLIN) 48호 「소아비만의 위험성」, 2025. 5. 15., ISSN 2982-9763.</li>
+      <li>강재호, 『지리 레시피: 음식으로 풀어 쓴 지리이야기』, 황금비율, 2015, ISBN 9791185202013.</li>
+      <li>오구라 아키히코, 송수진 옮김, 『알고 먹으면 더 맛있는 요리 생물학』, 계단, 2017, ISBN 9788998243074.</li>
+      <li>이광렬, 『오늘 급식은 과학입니다』, 데이스타, 2026, ISBN 9791168274549.</li>
+      <li>강재호, 『먹고 마시고 여행하라 1: 음식으로 배우는 통합사회』, 나무를심는사람들, 2026, ISBN 9791193156469.</li>
+      <li>교육부 고시 제2022-33호 [별책 9] 과학과 교육과정(통합과학).</li>
+      <li>NCD Risk Factor Collaboration (2024). Worldwide trends in underweight and obesity. <i>Lancet</i>, 403(10431).</li>
+      <li>Taillie, L. S. et al. (2020). <i>PLoS Medicine</i> (칠레 식품표시법과 음료 구매). Colchero, M. A. et al. (2016). <i>BMJ</i> (멕시코 가당 음료세). Rogers, N. T. et al. (2023). <i>PLoS Medicine</i> (영국 음료 부담금과 아동 비만).</li>
+      <li>Gollwitzer, P. M., & Sheeran, P. (2006). Implementation intentions and goal achievement: A meta-analysis. <i>Advances in Experimental Social Psychology</i>, 38, 69–119.</li>
+      <li>UNESCO (2015). <i>Global Citizenship Education: Topics and Learning Objectives</i>.</li>
+      <li>학교급식법 제13조, 같은 법 시행령 제8조, 같은 법 시행규칙 제5조·[별표 3]. 식품 등의 표시·광고에 관한 법률 시행규칙 [별표 5]. 개인정보 보호법 제23조. 보건복지부, 2025 한국인 영양소 섭취기준.</li>
+    </ol>
+  </details>
+</section>
+
+</div>
+
+<script>
+"use strict";
+const CLAIMS = [
+  { q: "세계에서 비만이 있는 사람은 10억 명이 넘는다.", a: "fact", why: "NCD-RisC(Lancet, 2024)는 2022년 기준 성인 약 8억 7,800만 명과 5~19세 약 1억 5,900만 명을 합쳐 10억 명이 넘는다고 추정했습니다. 기준연도(2022)를 함께 말해야 정확합니다." },
+  { q: "일본에는 비만 어린이가 거의 없다.", a: "false", why: "일본 문부과학성 학교보건통계에서 11세 남학생의 비만 경향 비율은 13.24%(2025)입니다. 급식을 통한 식육이 잘 알려져 있다는 사실과 비만이 '거의 없다'는 주장은 다릅니다." },
+  { q: "멕시코는 가당 음료세로 음료 구매를 절반으로 줄였다.", a: "exag", why: "1리터당 1페소 세금 뒤 첫해 구매는 평균 6% 줄었고, 12월에 가장 많이 줄어 12%였습니다(Colchero 외, BMJ 2016). 효과는 있었지만 '절반'은 부풀린 말입니다." },
+  { q: "우리나라 학교급식 영양관리기준에는 한 끼 나트륨 상한이 정해져 있다.", a: "false", why: "학교급식법 시행규칙 [별표 3]에는 나트륨 기준이 없고, 제5조에 '염분 등을 과다하게 사용하지 않을 것'이라는 원칙만 있습니다. 교육청 지침은 따로 확인해야 합니다. 영양교사가 가장 정확히 답할 수 있는 문장입니다." },
+  { q: "급식은 맛보다 영양이 먼저여야 한다.", a: "op", why: "참·거짓을 가릴 수 있는 사실 주장이 아니라 가치 판단입니다. 학생에게는 동의 여부와 그 이유를 쓰게 합니다. 4차시 '포기한 것과 이유'가 바로 이 판단을 데이터로 하는 활동입니다." }
+];
+const LABEL = { fact: ["사실", "v-fact"], exag: ["과장", "v-exag"], false: ["거짓", "v-false"], hold: ["판단 보류", "v-hold"], op: ["의견", "v-op"] };
+const list = document.getElementById("judge-list");
+CLAIMS.forEach((c, i) => {
+  const el = document.createElement("div"); el.className = "claim";
+  el.innerHTML = `<p class="q">${i + 1}. ${c.q}</p><div class="opts" role="group" aria-label="${i + 1}번 판정">` +
+    Object.entries(LABEL).map(([k, [t]]) => `<button type="button" data-k="${k}" aria-pressed="false">${t}</button>`).join("") +
+    `<button type="button" class="see" data-see="1">근거 보기</button></div><p class="ans" hidden></p>`;
+  const ans = el.querySelector(".ans");
+  el.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.k) { el.querySelectorAll("[data-k]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); return; }
+    const pick = el.querySelector('[aria-pressed="true"]'); const [t, cls] = LABEL[c.a];
+    const mine = pick ? (pick.dataset.k === c.a ? "내 판정과 같습니다. " : `내 판정은 '${LABEL[pick.dataset.k][0]}'였습니다. `) : "";
+    ans.innerHTML = `<span class="stamp ${cls}">${t}</span>${mine}${c.why}`; ans.hidden = false;
+  });
+  list.appendChild(el);
+});
+const SOUP = [["콩나물국", 371], ["쇠고기미역국", 434], ["된장찌개", 572], ["육개장", 668], ["부대찌개", 692], ["마라탕", 752], ["바지락미역국", 912], ["쌀국수", 2057]];
+const MAX = 2100, REF = 767, pct = v => (v / MAX * 100).toFixed(2) + "%";
+document.getElementById("bars").innerHTML = SOUP.map(([n, v]) =>
+  `<div class="bar"><span class="nm">${n}</span><div class="tr"><div class="fl${v > REF ? " over" : ""}" style="width:${pct(v)}"></div><div class="ref" style="left:${pct(REF)}"></div></div><span class="v">${v.toLocaleString()} mg</span></div>`).join("");
+document.getElementById("axis").innerHTML = [0, 500, 767, 1000, 1500, 2000].map(v => `<span style="left:${pct(v)}${v === 767 ? ";font-weight:600;color:var(--ink)" : ""}">${v.toLocaleString()}</span>`).join("");
+</script>
+
+</body>
+</html>
