@@ -84,10 +84,16 @@ const PEN = Object.fromEntries(PENS.map(p => [p[0], p[1]]));
 const PRODUCTS = {
   letter: { name: "인물에게 쓰는 상담 편지", why: "이야기 속 인물의 마음을 헤아리면서, 과학 개념으로 오해를 풀고 근거 있는 식사 방법을 제안해요.", fields: ["to", "feel", "sci", "plan", "end"] },
   check: { name: "주장 검증 보고서", why: "글에 나온 주장을 하나씩 사실·과장·거짓·판단 보류로 나누고, 판단 근거와 출처를 적어요.", fields: null },
-  argue: { name: "설득하는 글(제안서)", why: "주장 → 근거와 '왜 이 근거가 주장을 받치나' → 예상 반론 → 재반론 → 결론의 틀로 우리 학교에 제안해요.", fields: ["claim", "r1", "w1", "r2", "w2", "counter", "rebut", "end"] }
+  argue: { name: "설득하는 글(제안서)", why: "주장 → 근거와 '왜 이 근거가 주장을 받치나' → 예상 반론 → 재반론 → 결론의 틀로 우리 학교에 제안해요.", fields: ["claim", "r1", "w1", "r2", "w2", "counter", "rebut", "end"] },
+  ai: { name: "AI 식단 추천 검증", why: "AI가 추천한 식단을 데이터로 확인하고, AI가 모르는 나의 조건과 취향을 더해 내 선택을 근거와 함께 밝혀요.", fields: ["aiwhat", "aimiss", "aidata", "mine", "delegate"] }
 };
 /* 판정 범주의 조작적 정의(학생 화면에 보임) */
 const VERDICTS = [["사실", "믿을 만한 출처나 자료로 확인된다"], ["과장", "핵심은 맞지만 정도나 범위를 부풀렸다"], ["거짓", "믿을 만한 근거와 어긋난다"], ["판단 보류", "지금 정보로는 확인할 수 없다(조건·출처가 빠짐)"]];
+/* 사실로 확인할 수 없는 가치·선호 주장(마놀린 53호처럼 의견이 섞인 글에서만 보임) */
+const OPINION = ["의견", "사실로 확인할 말이 아니라 가치나 선호를 밝힌 말이다. 동의하는지와 그 이유를 써요"];
+const verdictsOf = t => t.opinion ? VERDICTS.concat([OPINION]) : VERDICTS;
+/* 근거 카드의 근거 수준(높은 것부터). 수준이 낮다고 틀린 것은 아니지만, 그만큼 조심해서 말해야 한다 */
+const LEVELS = ["체계적 문헌고찰·메타분석", "무작위 대조 실험", "관찰 연구", "기관 통계·보고서", "동료 검토 전 연구", "보도·다큐멘터리"];
 /* 근거 카드: 법령(원문 확인), WHO 지침, 용어 정의 */
 const FIXED_EV = [
   { id: "law5", t: "학교급식법 시행규칙 제5조제2항 3호", v: "염분ㆍ유지류ㆍ단순당류 또는 식품첨가물 등을 과다하게 사용하지 않을 것", s: "법제처 국가법령정보(시행 2021. 6. 30.)" },
@@ -157,12 +163,13 @@ const TEXTS = [
 ];
 const KIND = { direct: ["앱에 직접 쓴 짧은 글", "이야기·광고·칼럼. 인물과 상품은 가상이고, 주요 수치는 출처를 밝혔어요."],
   public: ["공공 문헌 원문", "법령은 저작권 보호를 받지 않아 원문 그대로 읽어요(저작권법 제7조)."],
+  mag: ["실제 잡지", "본문은 종이로 읽어요. 앱에는 서지 정보와 검증할 주장만 짧게 옮겼어요(저작권법 제28조·제37조)."],
   book: ["실제 도서", "책 본문은 싣지 않아요. 선생님이 고른 짧은 발췌를 넣고 읽어요."] };
 const STEPS = ["읽기 전", "밑줄 읽기", "질문 만들기", "근거 찾기", "쓰기", "돌아보기"];
 
 /* 상태: 기본값에 깊게 합쳐 일부가 깨져도 화면이 서게 한다 */
 const LS = "read_eat_v1";
-const freshText = id => ({ step: 0, pre: "", pen: "claim", tags: {}, q1: "", q2: "", ev: [], prodType: T(id) ? T(id).prod : null, prod: {}, judged: false, locked: null, refl: "", done: false });
+const freshText = id => ({ step: 0, pre: "", pen: "claim", tags: {}, q1: "", q2: "", ev: [], prodType: T(id) ? T(id).prod : null, prod: {}, judged: false, locked: null, refl: "", done: false, ex: "", paper: false });
 const fresh = () => ({ view: "home", cur: null, name: "", team: "", t: {}, book: { title: "", author: "", pub: "", year: "", page: "", excerpt: "" } });
 const T = id => TEXTS.find(x => x.id === id);
 /* 2026-11-28 이전에는 근거 카드 id를 메뉴 순번("m12")으로 저장했다. 그때 메뉴 은행(96가지)의 순서로 이름을 되찾는다 */
@@ -173,11 +180,11 @@ function load(raw) {
   if (T(raw.cur)) s.cur = raw.cur;
   if (raw.book && typeof raw.book === "object") for (const k in s.book) if (typeof raw.book[k] === "string") s.book[k] = raw.book[k];
   for (const t of TEXTS) { const r = raw.t && raw.t[t.id]; if (!r || typeof r !== "object") continue; const o = freshText(t.id);
-    for (const k of ["pre", "q1", "q2", "refl", "pen"]) if (typeof r[k] === "string") o[k] = r[k];
+    for (const k of ["pre", "q1", "q2", "refl", "pen", "ex"]) if (typeof r[k] === "string") o[k] = r[k];
     if (Number.isInteger(r.step)) o.step = Math.max(0, Math.min(5, r.step));
     for (const k of ["tags", "prod"]) if (r[k] && typeof r[k] === "object") o[k] = r[k];
     if (Array.isArray(r.ev)) o.ev = r.ev.map(id => /^m\d+$/.test(id) ? (LEGACY96[+id.slice(1)] ? "m:" + LEGACY96[+id.slice(1)] : null) : id).filter(id => id && evById(id));
-    if (r.prodType && PRODUCTS[r.prodType]) o.prodType = r.prodType; o.judged = r.judged === true; o.done = r.done === true; if (r.locked && typeof r.locked === "object") o.locked = r.locked;
+    if (r.prodType && PRODUCTS[r.prodType] && (!t.prods || t.prods.includes(r.prodType))) o.prodType = r.prodType; o.judged = r.judged === true; o.done = r.done === true; o.paper = r.paper === true; if (r.locked && typeof r.locked === "object") o.locked = r.locked;
     s.t[t.id] = o; }
   return s;
 }
@@ -192,6 +199,8 @@ function splitSent(p) {
 }
 function parasOf(t) {
   if (t.paras) return t.paras;
+  // 잡지: 교사가 발췌를 넣었으면 발췌, 없으면 앱에 옮긴 '검증할 주장' 문장들(종이 원문과 함께 읽음)
+  if (t.kind === "mag") { const ex = ((S.t[t.id] || {}).ex || "").trim(); return ex ? ex.split(/\n\s*\n/).map(splitSent).filter(a => a.length) : [t.claims.map(c => c.c)]; }
   const x = (S.book.excerpt || "").trim(); if (!x) return [];
   return x.split(/\n\s*\n/).map(splitSent).filter(a => a.length);
 }
@@ -211,6 +220,8 @@ function menuEv(name) { const m = byName[name]; if (!m) return null; const n = m
     al: (al.length ? "알레르기 번호: " + al.join(", ") : "이 표본에서는 알레르기 표시 없음") + (m.few ? " (표시 자료 적음)" : ""),
     note: n.note || "", s: `식약처 영양성분 표준데이터(${n.org.replace(/\(.*$/, "")}: ${n.src})` }; }
 function evById(id) { return id.startsWith("m:") ? menuEv(id.slice(2)) : FIXED_EV.find(e => e.id === id) || null; }
+/* 체중 낙인 표현(정책 글 점검용 안내. 걸려도 막지 않고 다시 읽게 함) */
+const STIGMA = /뚱뚱|돼지같|게으르|게을러|의지가 약|살찐 애|비만인(?! 사람)|비만아/;
 const cite = e => `[근거: ${e.t} — ${e.v}${e.al ? " · " + e.al : ""} / 출처: ${e.s}]`;
 
 /* 결과물 검사: 인용문은 빼고 학생이 쓴 말만 센다. 형식 점검일 뿐 내용의 타당성은 사람이 판단 */
@@ -226,6 +237,7 @@ function prodCheck(t, s) {
   OWN_CITES = citesOf(s);
   const p = s.prod, vals = prodVals(t, s), mine = vals.map(own).join(" "), type = s.prodType;
   const citedEv = s.ev.map(evById).filter(e => e && vals.some(v => v.includes(cite(e)))), cited = citedEv.length > 0;
+  const lvRow = citedEv.some(e => e.lv) ? [[citedEv.filter(e => e.lv).every(e => /동료 검토 전|보도/.test(e.lv)) ? "⚠ 인용한 연구 카드가 모두 '동료 검토 전'이거나 보도예요. 그만큼 조심스럽게(예: '~라는 예비 결과가 있다') 써요" : "인용한 연구 카드의 근거 수준을 글에서 밝혔는지 다시 읽어요", null]] : [];
   const unsafe = (t.avoid || []).length ? citedEv.filter(e => e.m && e.m.a.concat(e.m.p).some(c => t.avoid.includes(c))) : [];
   const avoidRe = /우유|요구르트|요거트|치즈|분유|아이스크림|버터|생크림|유제품/;
   const mentioned = (t.avoid || []).includes(2) ? [...new Set((own(p.plan).match(new RegExp(avoidRe.source, "g")) || []))] : [];
@@ -243,12 +255,16 @@ function prodCheck(t, s) {
     return rows; }
   if (type === "check") { const cl = claimsOf(t); const done = cl.filter(c => p["v_" + c.id] && meaningful(p["r_" + c.id]) >= 8).length;
     return [[`주장 판정과 내 말로 쓴 근거(${done}/${cl.length})`, done === cl.length && cl.length > 0], ["근거 카드 인용 한 번 이상", cited],
-      ["참고 판정과 비교해 무엇이 바뀌었는지(안 바뀌었는지) 쓰기", !t.claims || (s.judged && meaningful(p.rev) >= 8)]]; }
-  const needRows = (t.need || []).map(kind => kind === "law" ? ["법령·지침 카드 인용", citedEv.some(e => !e.m)] : ["식약처 데이터 카드 인용", citedEv.some(e => e.m)]);
+      ["참고 판정과 비교해 무엇이 바뀌었는지(안 바뀌었는지) 쓰기", !t.claims || (s.judged && meaningful(p.rev) >= 8)], ...lvRow]; }
+  if (type === "ai") return [["AI가 고려한 것(내 말로)", meaningful(p.aiwhat) >= 10], ["AI가 모르는 나의 조건(알레르기·취향·문화·그날 상황)", meaningful(p.aimiss) >= 15],
+    ["데이터로 확인하기: 식약처 음식 카드 인용과 내 해석", citedEv.some(e => e.m) && meaningful(p.aidata) >= 15], ["나의 최종 선택과 이유(취향 + 근거)", meaningful(p.mine) >= 15],
+    ["AI에게 맡겨도 되는 판단과 맡기면 안 되는 판단", meaningful(p.delegate) >= 15], ...lvRow, ["AI 답이 틀렸다고 단정하기보다, 무엇을 확인했고 무엇은 확인하지 못했는지 구분했는지 다시 읽어요", null]];
+  const needRows = (t.need || []).map(kind => kind === "law" ? ["법령·지침 카드 인용", citedEv.some(e => !e.m && !e.lv)] : kind === "study" ? ["연구·통계 카드 인용", citedEv.some(e => e.lv)] : ["식약처 데이터 카드 인용", citedEv.some(e => e.m)]);
+  const stigmaRow = t.stigma ? [[STIGMA.test(mine) ? "⚠ 사람을 탓하거나 낮추는 표현(예: 뚱뚱한, 게으른)이 있어요. '비만이 있는 사람'처럼 사람을 먼저 쓰고, 개인 탓이 아니라 환경·제도를 다뤄요" : "사람을 탓하거나 낮추는 표현 없음", null]] : [];
   return [["주장 한 문장", meaningful(p.claim) >= 8], ["근거 두 가지(내 말로)", meaningful(p.r1) >= 8 && meaningful(p.r2) >= 8], ["근거 카드 인용", cited], ...needRows,
     ["근거마다 '왜 이 근거가 주장을 받치나'", meaningful(p.w1) >= 8 && meaningful(p.w2) >= 8],
     ["예상 반론과 재반론", meaningful(p.counter) >= 8 && meaningful(p.rebut) >= 8], ["결론", meaningful(p.end) >= 8],
-    [ABS.test(mine) ? "⚠ 단정 표현(무조건·반드시·절대·누구나 등)이 있어요. 근거가 그만큼 강한지 살펴보고 '대체로', '~할 수 있다'로 바꿀지 생각해요" : "단정 표현 없음", null]];
+    [ABS.test(mine) ? "⚠ 단정 표현(무조건·반드시·절대·누구나 등)이 있어요. 근거가 그만큼 강한지 살펴보고 '대체로', '~할 수 있다'로 바꿀지 생각해요" : "단정 표현 없음", null], ...stigmaRow, ...lvRow];
 }
 /* 검증할 주장: 광고는 정해진 주장, 책은 '주장' 펜으로 칠한 문장(본문 순서) */
 const claimsOf = t => t.claims ? t.claims.map((c, i) => Object.assign({ id: String(i) }, c)) : (() => { const s = S.t.book; if (!s) return [];
@@ -256,6 +272,7 @@ const claimsOf = t => t.claims ? t.claims.map((c, i) => Object.assign({ id: Stri
 const canStep = (t, s, n) => {
   if (n >= 1 && s.pre.trim().length < 5) return "읽기 전 생각을 5자 이상 적어 주세요.";
   if (t.id === "book" && n >= 1 && !sentList(t).length) return "먼저 책 정보와 발췌를 넣어 주세요.";
+  if (t.kind === "mag" && n >= 1 && !s.paper) return "종이 원문을 다 읽었으면 '종이로 다 읽었어요'를 눌러 주세요.";
   if (n >= 2 && tagCount(s, null, t) < 3) return "문장 세 곳 이상에 밑줄을 그어 주세요.";
   if (n >= 2 && !t.law && !tagCount(s, "claim", t)) return "주장 펜으로 한 문장 이상 칠해 주세요.";
   if (n >= 3 && (s.q1.trim().length < 8 || s.q2.trim().length < 8)) return "질문 두 개를 8자 이상으로 만들어 주세요.";
@@ -272,11 +289,11 @@ function home() {
   const group = k => `<h2 class="su-h2">${esc(KIND[k][0])}</h2><p class="su-small su-muted su-measure" style="margin:0">${esc(KIND[k][1])}</p>
     <div class="shelf">${TEXTS.filter(t => t.kind === k).map(t => `<button class="tcard" data-act="open" data-id="${t.id}"><span aria-hidden="true" style="font-size:26px">${t.ico}</span>
       <span class="su-tag">${esc(t.genre)}</span><b>${esc(t.title)}</b><span class="su-small su-muted">${esc(t.by)}</span>
-      <span class="su-small">결과물: ${esc(t.prod ? PRODUCTS[t.prod].name : "세 가지 중 고르기")}</span>${S.t[t.id] && S.t[t.id].done ? `<span class="done">✓ 다 읽고 썼어요</span>` : S.t[t.id] ? `<span class="su-small su-muted">${STEPS[S.t[t.id].step]} 단계</span>` : ""}</button>`).join("")}</div>`;
+      <span class="su-small">결과물: ${esc(t.prods ? t.prods.map(k => PRODUCTS[k].name).join(" 또는 ") : t.prod ? PRODUCTS[t.prod].name : "세 가지 중 고르기")}</span>${S.t[t.id] && S.t[t.id].done ? `<span class="done">✓ 다 읽고 썼어요</span>` : S.t[t.id] ? `<span class="su-small su-muted">${STEPS[S.t[t.id].step]} 단계</span>` : ""}</button>`).join("")}</div>`;
   return `<section class="su-stack">
   <div class="su-hero"><div class="su-aurora" aria-hidden="true"><b></b><b></b><b></b><b></b></div><div class="su-hero-in"><div class="hero-grid">
     <div class="su-stack su-rise"><span class="su-kicker">독서교육으로 시작하는 영양교육</span><h1 class="su-display">읽고, 따지고,<br>식탁을 바꿔요</h1>
-      <p class="su-lead su-measure" style="margin:0">이야기·광고·칼럼·법령·책을 읽으며 주장과 근거에 밑줄을 긋고, 식약처 영양 데이터를 근거로 편지·검증 보고서·제안서를 씁니다.</p>
+      <p class="su-lead su-measure" style="margin:0">이야기·광고·칼럼·법령·잡지·책을 읽으며 주장과 근거에 밑줄을 긋고, 식약처 영양 데이터를 근거로 편지·검증 보고서·제안서를 씁니다.</p>
       <div class="su-row"><div class="su-field"><label class="su-label" for="inName">이름(별칭도 괜찮아요)</label><input class="su-input" id="inName" value="${esc(S.name)}" placeholder="예: 하늘" autocomplete="off"></div>
       <div class="su-field"><label class="su-label" for="inTeam">모둠</label><input class="su-input" id="inTeam" value="${esc(S.team)}" placeholder="예: 3모둠" autocomplete="off"></div></div>
       <p class="su-tiny su-muted" style="margin:0">입력과 진행 상황은 이 기기의 브라우저에만 저장됩니다. 글 속 인물·상품·필자는 가상이에요.</p>
@@ -286,7 +303,7 @@ function home() {
   <div class="su-card su-stack"><b>읽는 순서</b><div class="steps">${STEPS.map((x, i) => `<span class="su-tag">${i + 1}. ${x}</span>`).join("")}</div>
     <p class="su-small su-muted" style="margin:0">밑줄 펜: ${PENS.map(p => `<span class="sent t-${p[0]}">${p[1]}</span> ${esc(p[2])}`).join(" · ")}</p>
     <p class="su-small" style="margin:0">다 읽고 쓴 글 <b>${n}</b> / ${TEXTS.length}편${n ? ` · <button class="su-btn sm ghost" data-act="report">보고서 보기</button>` : ""}</p></div>
-  ${group("direct")}${group("public")}${group("book")}
+  ${group("direct")}${group("public")}${group("mag")}${group("book")}
   </section>`;
 }
 function bookForm() { const b = S.book;
@@ -297,13 +314,21 @@ function bookForm() { const b = S.book;
         .map(([k, l, ph]) => `<div class="su-field"><label class="su-label" for="bk-${k}">${l}</label><input class="su-input" id="bk-${k}" data-book="${k}" value="${esc(b[k])}" placeholder="${esc(ph)}"></div>`).join("")}</div>
     <div class="su-field"><label class="su-label" for="bk-excerpt">발췌문(문단 사이는 빈 줄)</label><textarea class="su-input" id="bk-excerpt" data-book="excerpt" style="min-height:140px" placeholder="책에서 고른 부분을 그대로 옮겨 적어요.">${esc(b.excerpt)}</textarea></div>
     <p class="su-tiny su-muted" style="margin:0">문장 ${sentList(T("book")).length}개를 찾았어요.</p><p class="su-tiny su-muted" style="margin:0">발췌를 고쳐도 같은 문장에 그은 밑줄은 남고, 지운 문장의 밑줄은 사라져요.</p></div>`; }
+function magForm(t, s) { const m = t.mag;
+  return `<div class="su-card su-stack"><h2 class="su-h3">종이 원문과 서지 정보</h2>
+    <p class="su-small su-measure" style="margin:0"><b>${esc(m.series)} ${esc(m.issue)}</b> 「${esc(m.title)}」 · ${esc(m.date)} 발행 · 발행인 ${esc(m.publisher)} · ISSN ${esc(m.issn)}</p>
+    <p class="su-small su-muted su-measure" style="margin:0">잡지 본문은 저작권이 있어 앱에 싣지 않아요. 선생님이 나눠 준 종이 원문을 먼저 끝까지 읽고, 읽으면서 연필로 주장·근거·의문에 표시해요. 앱에는 검증할 주장만 짧게 옮겼어요(저작권법 제28조 비평을 위한 인용, 제37조 출처 표시).</p>
+    <ul class="su-small su-measure" style="margin:0">${m.guide.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+    <div class="su-row"><button class="su-btn ${s.paper ? "" : "ghost"}" data-act="paper" aria-pressed="${s.paper}">${s.paper ? "✓ 종이로 다 읽었어요" : "종이로 다 읽었어요"}</button></div>
+    <details><summary class="su-small">선생님용: 발췌 넣기(선택)</summary><p class="su-tiny su-muted" style="margin:6px 0">수업에서 함께 읽을 짧은 부분을 넣으면 밑줄 단계에서 그 문장들에 밑줄을 그어요. 이 기기에만 저장되고 결과 파일에는 들어가지 않아요. 비우면 아래 '검증할 주장' 문장에 밑줄을 그어요.</p>
+      <textarea class="su-input" id="mx-ex" data-mx="ex" style="min-height:110px" placeholder="문단 사이는 빈 줄">${esc(s.ex)}</textarea></details></div>`; }
 function readingHTML(t, s) {
   let idx = 0; const list = sentList(t), ps = parasOf(t);
   return `<div class="reading${t.law ? " law" : ""}" role="group" aria-label="본문: 문장을 눌러 밑줄을 그어요">${ps.map(p => `<p class="para">${p.map(x => { const k = list[idx++].k, tg = s.tags[k];
     return `<button class="sent${tg ? " t-" + tg : ""}" data-act="tag" data-k="${k}" aria-pressed="${!!tg}" aria-label="${esc(x)}${tg ? " (" + PEN[tg] + ")" : ""}">${esc(x)}${tg ? `<sup>${PEN[tg]}</sup>` : ""}</button> `; }).join("")}</p>`).join("")}</div>`;
 }
 function evCard(e, s, warn) { const on = s.ev.includes(e.id);
-  return `<div class="ev${warn ? " warn" : ""}"><b>${warn ? "⚠ " : ""}${esc(e.t)}</b><span class="num">${esc(e.v)}</span>${e.al ? `<span class="su-small">${esc(e.al)}</span>` : ""}${e.note ? `<span class="su-tiny su-muted">${esc(e.note)}</span>` : ""}${warn ? `<span class="su-small"><b>${esc(warn)}</b></span>` : ""}<span class="src">${esc(e.s)}</span>
+  return `<div class="ev${warn ? " warn" : ""}">${e.lv ? `<span class="su-tag${/동료 검토 전|보도/.test(e.lv) ? " warn" : ""}">근거 수준: ${esc(e.lv)}</span>` : ""}<b>${warn ? "⚠ " : ""}${esc(e.t)}</b><span class="num">${esc(e.v)}</span>${e.al ? `<span class="su-small">${esc(e.al)}</span>` : ""}${e.note ? `<span class="su-tiny su-muted">${esc(e.note)}</span>` : ""}${warn ? `<span class="su-small"><b>${esc(warn)}</b></span>` : ""}<span class="src">${esc(e.s)}</span>
     <button class="su-btn sm ${on ? "" : "ghost"}" data-act="ev" data-id="${e.id}" aria-pressed="${on}">${on ? "✓ 모은 근거" : "근거로 모으기"}</button></div>`; }
 function evResults(t, s) {
   const q = (s.q || "").trim(), names = q ? M.filter(m => m.n.includes(q)).map(m => m.n) : (t.suggest || []);
@@ -314,7 +339,7 @@ function evResults(t, s) {
 }
 function evPanel(t, s) {
   const fixed = (t.fixed || []).map(id => FIXED_EV.find(e => e.id === id)).filter(Boolean);
-  return `<div class="su-card su-stack"><h2 class="su-h3">법령·지침·용어 근거</h2><div class="evgrid">${fixed.map(e => evCard(e, s)).join("")}</div></div>
+  return `<div class="su-card su-stack"><h2 class="su-h3">${fixed.some(e => e.lv) ? "연구·통계·법령·용어 근거" : "법령·지침·용어 근거"}</h2>${fixed.some(e => e.lv) ? `<p class="su-tiny su-muted" style="margin:0">근거 수준(높은 것부터): ${LEVELS.map(esc).join(" › ")}. 수준이 낮은 근거는 '~라는 예비 결과가 있다'처럼 조심해서 써요.</p>` : ""}<div class="evgrid">${fixed.map(e => evCard(e, s)).join("")}</div></div>
   <div class="su-card su-stack"><h2 class="su-h3">식약처 영양 데이터 근거</h2>
     <div class="su-field"><label class="su-label" for="evq">음식 이름으로 찾기(급식 메뉴 ${M.length}가지)</label><input class="su-input" id="evq" data-k="q" value="${esc(s.q || "")}" placeholder="예: 우유, 찹쌀떡, 두부" autocomplete="off"></div>
     <div id="evres">${evResults(t, s)}</div>
@@ -329,22 +354,28 @@ function writeHTML(t, s) {
   if (s.prodType === "letter") body = (t.safety ? `<div class="su-fb warn" role="note">${esc(t.safety)}</div>` : "") + fld("to", "받는 사람", "예: 민호에게") + fld("feel", "먼저 마음을 헤아리는 말", "예: 서윤이가 우유를 안 마셔서 걱정됐지?", 1) +
     fld("sci", "과학으로 설명하기(내 말로)", "알레르기는 무엇에 대한 어떤 반응인지, 유당불내증은 무엇이 부족해서 생기는지 설명해요", 1) + fld("plan", "근거 있는 제안", "근거 카드를 인용해 칼슘을 채우는 방법을 제안해요(알레르기 번호 확인)", 1) + fld("end", "끝인사", "");
   else if (s.prodType === "check") { OWN_CITES = citesOf(s); const cl = claimsOf(t), ready = cl.every(c => p["v_" + c.id] && meaningful(p["r_" + c.id]) >= 8);
-    body = `<details class="su-card" open><summary><b>판정 기준</b></summary><ul class="su-small" style="margin:6px 0 0">${VERDICTS.map(v => `<li><b>${v[0]}</b>: ${esc(v[1])}</li>`).join("")}</ul></details>` +
-      (cl.length ? cl.map((c, i) => `<div class="claim"><b>주장 ${i + 1}. “${esc(c.c)}”</b>
-      <div class="su-row" role="group" aria-label="주장 ${i + 1} 판정">${VERDICTS.map(([v]) => `<button class="su-chip" aria-pressed="${p["v_" + c.id] === v}" data-act="verdict" data-c="${esc(c.id)}" data-v="${v}" ${s.judged && t.claims ? "disabled" : ""}>${v}</button>`).join("")}</div>
+    body = `<details class="su-card" open><summary><b>판정 기준</b></summary><ul class="su-small" style="margin:6px 0 0">${verdictsOf(t).map(v => `<li><b>${v[0]}</b>: ${esc(v[1])}</li>`).join("")}</ul></details>` +
+      (cl.length ? cl.map((c, i) => `<div class="claim"><b>주장 ${i + 1}. “${esc(c.c)}”</b>${c.pg ? ` <span class="su-tiny su-muted">(${esc(c.pg)})</span>` : ""}
+      <div class="su-row" role="group" aria-label="주장 ${i + 1} 판정">${verdictsOf(t).map(([v]) => `<button class="su-chip" aria-pressed="${p["v_" + c.id] === v}" data-act="verdict" data-c="${esc(c.id)}" data-v="${v}" ${s.judged && t.claims ? "disabled" : ""}>${v}</button>`).join("")}</div>
       ${s.judged && t.claims ? `<div class="su-small"><b>처음 쓴 근거</b>: ${esc(lock["r_" + c.id] || p["r_" + c.id] || "")}</div>` : fld("r_" + c.id, "판정 근거(내 말로)", "왜 그렇게 판정했나요? 근거 카드나 과학 개념을 들어요", 1)}
       ${s.judged && c.a ? `<div class="fb"><b>참고 판정: ${esc(c.a)}</b>${c.alt ? ` (근거가 있으면 ${esc(c.alt.join("·"))}도 인정)` : ""} · 처음 내 판정: ${esc(lock["v_" + c.id] || "–")}${lock["v_" + c.id] === c.a || (c.alt || []).includes(lock["v_" + c.id]) ? " (같거나 인정 범위)" : " (달라요)"}<br>${esc(c.why)}</div>` : ""}</div>`).join("")
       : `<p class="su-muted">밑줄 읽기에서 '주장' 펜으로 칠한 문장이 여기 검증할 주장으로 나와요.</p>`);
     if (t.claims) body += s.judged ? fld("rev", "참고 판정과 비교해 보니, 내 생각이 바뀐 것(또는 바뀌지 않은 것)과 그 이유. 처음 판정과 근거는 그대로 남아요", "예: 3번은 달걀 크기를 몰라 '판단 보류'가 맞다고 생각이 바뀌었다. 2번은 영양정보가 법정 표시라 사실로 봐도 된다", 1)
       : `<div class="su-row"><button class="su-btn" data-act="judge" ${ready ? "" : "disabled"}>내 판정과 근거를 다 썼어요 → 참고 판정 보기</button></div><p class="su-tiny su-muted" style="margin:0">참고 판정을 열면 지금 쓴 판정과 근거가 처음 답으로 저장돼요.</p>`; }
+  else if (s.prodType === "ai") body = `<div class="su-card tint-sky su-stack"><b>${esc(t.aiSample.q)}</b><p class="su-small" style="margin:0">${esc(t.aiSample.a)}</p><p class="su-tiny su-muted" style="margin:0">${esc(t.aiSample.note)}</p></div>` +
+    fld("aiwhat", "① AI가 고려한 것", "AI 답에서 어떤 조건(날씨, 소화, 영양소 등)을 근거로 삼았나요?", 1) +
+    fld("aimiss", "② AI가 모르는 나의 조건", "알레르기, 좋아하는 맛, 우리 집·문화, 오늘 상황처럼 AI가 묻지 않았거나 알 수 없는 것", 1) +
+    fld("aidata", "③ 데이터로 확인한 것", "식약처 음식 카드를 인용하고, AI의 말이 데이터와 맞는지 내 말로 해석해요", 1) +
+    fld("mine", "④ 나의 최종 선택과 이유", "무엇을 고르겠어요? 취향과 근거를 함께 들어요", 1) +
+    fld("delegate", "⑤ AI에게 맡겨도 되는 판단과 맡기면 안 되는 판단", "예: 영양소 계산은 맡겨 볼 수 있지만, 알레르기 확인과 내가 먹고 싶은 것은 내가 정한다", 1);
   else body = fld("claim", "주장(한 문장)", "예: 우리 학교 후식은 통과일을 기본으로 해야 한다") +
     fld("r1", "근거 1", "데이터 근거 카드를 인용하고 내 말로 설명해요", 1) + fld("w1", "근거 1이 주장을 받치는 이유", "이 자료가 왜 내 주장의 근거가 되나요? 자료의 한계(예: 1인분 값, 총당류)는 없나요?", 1) +
     fld("r2", "근거 2", "법령·지침이나 다른 자료", 1) + fld("w2", "근거 2가 주장을 받치는 이유", "예: 학교가 지켜야 하는 규칙이라, 내 제안이 개인 취향이 아니라 기준에 맞는다는 뜻이 된다", 1) +
     (() => { const cs = sentList(t).filter(x => s.tags[x.k] === "counter"); return cs.length ? `<p class="su-small" style="margin:0"><span class="sent t-counter">반론</span> 내가 밑줄 그은 반론: ${cs.map(x => "“" + esc(x.s) + "”").join(" ")}</p>` : ""; })() +
     fld("counter", "예상 반론", "나와 다르게 생각하는 사람은 무엇이라고 할까요?", 1) + fld("rebut", "재반론", "반론에 어떻게 답할까요?", 1) + fld("end", "결론과 제안", "", 1);
   const ck = prodCheck(t, s);
-  return `${t.kind === "book" ? `<div class="su-card su-stack"><b>결과물 고르기</b><div class="su-row" role="group" aria-label="결과물">${Object.entries(PRODUCTS).map(([k, v]) => `<button class="su-chip" aria-pressed="${s.prodType === k}" data-act="ptype" data-v="${k}">${v.name}</button>`).join("")}</div></div>` : ""}
-  ${s.prodType ? `<div class="su-card su-stack"><h2 class="su-h3">${esc(PRODUCTS[s.prodType].name)}</h2><p class="su-small su-muted su-measure" style="margin:0">${esc(t.kind === "book" ? PRODUCTS[s.prodType].why + " " + t.task : t.task)}</p>${body}</div>${evBar}
+  return `${t.kind === "book" || t.prods ? `<div class="su-card su-stack"><b>결과물 고르기</b><div class="su-row" role="group" aria-label="결과물">${Object.entries(PRODUCTS).filter(([k]) => t.prods ? t.prods.includes(k) : k !== "ai").map(([k, v]) => `<button class="su-chip" aria-pressed="${s.prodType === k}" data-act="ptype" data-v="${k}">${v.name}</button>`).join("")}</div></div>` : ""}
+  ${s.prodType ? `<div class="su-card su-stack"><h2 class="su-h3">${esc(PRODUCTS[s.prodType].name)}</h2><p class="su-small su-muted su-measure" style="margin:0">${esc(t.kind === "book" ? PRODUCTS[s.prodType].why + " " + t.task : t.prods ? PRODUCTS[s.prodType].why + " " + (t.tasks[s.prodType] || "") : t.task)}</p>${body}</div>${evBar}
   <div class="su-card su-stack"><b>형식 점검표</b><p class="su-tiny su-muted" style="margin:0">형식만 확인해요. 근거가 정말 주장을 받치는지는 선생님·친구와 함께 따져요.</p><ul class="check su-small" style="margin:0; padding-left:0; list-style:none">${checkList(ck)}</ul></div>` : ""}`;
 }
 const checkList = ck => ck.map(c => `<li>${c[1] === null ? "ℹ️" : c[1] ? "✅" : "⬜"} ${esc(c[0])}</li>`).join("");
@@ -353,7 +384,7 @@ function readView() {
   const top = `<span class="su-kicker">${esc(t.genre)} · ${esc(KIND[t.kind][0])}</span><h1 class="su-h1">${t.ico} ${esc(t.title)}</h1><p class="src" style="margin:0">${esc(t.by)}</p>
     <ol class="steps" aria-label="단계" style="list-style:none; padding:0; margin:0">${STEPS.map((x, i) => `<li><button class="su-chip" data-act="step" data-n="${i}" ${i === n ? 'aria-current="step"' : ""} ${i <= s.step || !canStep(t, s, i) ? "" : "disabled"}>${i + 1}. ${x}</button></li>`).join("")}</ol>`;
   let body = "";
-  if (n === 0) body = `${t.kind === "book" ? bookForm() : ""}<div class="su-card su-stack"><label class="su-label" for="w-pre">${esc(t.pre[0])}</label><textarea class="su-input" id="w-pre" data-k="pre" placeholder="정답이 없어요. 지금 생각을 솔직하게 적어요.">${esc(s.pre)}</textarea></div>`;
+  if (n === 0) body = `${t.kind === "book" ? bookForm() : t.kind === "mag" ? magForm(t, s) : ""}<div class="su-card su-stack"><label class="su-label" for="w-pre">${esc(t.pre[0])}</label><textarea class="su-input" id="w-pre" data-k="pre" placeholder="정답이 없어요. 지금 생각을 솔직하게 적어요.">${esc(s.pre)}</textarea></div>`;
   else if (n === 1) body = `<div class="su-card su-stack su-noprint"><b>펜을 고르고 문장을 눌러요</b><div class="pens" role="group" aria-label="밑줄 펜">${PENS.map(p => `<button class="su-chip pen" aria-pressed="${s.pen === p[0]}" data-act="pen" data-v="${p[0]}"><span class="sent t-${p[0]}">${p[1]}</span></button>`).join("")}</div>
       <p class="su-tiny su-muted" style="margin:0">${t.law ? "법령 조항은 누군가의 주장이 아니라 지켜야 할 규칙이에요. 내 제안의 근거로 쓸 조항을 '근거' 펜으로 칠해요. " : ""}같은 펜으로 한 번 더 누르면 지워져요. 지금까지 ${PENS.map(p => `${p[1]} ${tagCount(s, p[0], t)}`).join(" · ")}</p></div>
     <div class="su-card">${readingHTML(t, s)}</div>${t.safety ? `<p class="su-small su-muted su-measure" style="margin:0">ℹ️ ${esc(t.safety)}</p>` : ""}`;
@@ -372,15 +403,17 @@ function readView() {
     ${n < 5 ? `<button class="su-btn" id="btnNext" data-act="step" data-n="${n + 1}" aria-describedby="whyBlocked" ${block ? "disabled" : ""}>${STEPS[n + 1]} →</button>` : ""}</div><p class="su-small su-muted" id="whyBlocked" style="margin:0">${block && n < 5 ? esc(block) : ""}</p>`;
   return `<section class="su-stack">${top}${body}${nav}</section>`;
 }
+const FLABEL = { to: "받는 사람", feel: "공감", sci: "과학 설명", plan: "제안", end: "마무리", claim: "주장", r1: "근거 1", w1: "근거 1이 받치는 이유", r2: "근거 2", w2: "근거 2가 받치는 이유", counter: "예상 반론", rebut: "재반론",
+  aiwhat: "AI가 고려한 것", aimiss: "AI가 모르는 나의 조건", aidata: "데이터로 확인한 것", mine: "나의 선택과 이유", delegate: "AI에게 맡길 판단과 맡기지 않을 판단" };
 function reportText() {
   const L = [`책장 옆 식탁 — ${S.name || "이름 없음"}${S.team ? " · " + S.team : ""}`, ""];
   TEXTS.filter(t => S.t[t.id]).forEach(t => { const s = S.t[t.id], p = s.prod;
-    L.push(`■ ${t.title} (${t.genre})${t.id === "book" && S.book.title ? ` — 『${S.book.title}』 ${S.book.author}, ${S.book.pub}${S.book.year ? ", " + S.book.year : ""}${S.book.page ? ", " + S.book.page : ""}` : ""}`);
+    L.push(`■ ${t.title} (${t.genre})${t.mag ? ` — ${t.mag.series} ${t.mag.issue}, ${t.mag.date}` : ""}${t.id === "book" && S.book.title ? ` — 『${S.book.title}』 ${S.book.author}, ${S.book.pub}${S.book.year ? ", " + S.book.year : ""}${S.book.page ? ", " + S.book.page : ""}` : ""}`);
     L.push(`  읽기 전: ${s.pre.trim()}`, `  밑줄: ${PENS.map(x => `${x[1]} ${tagCount(s, x[0], t)}`).join(", ")}`, `  질문: ① ${s.q1.trim()} ② ${s.q2.trim()}`);
     L.push(`  근거 카드: ${s.ev.map(evById).filter(Boolean).map(e => e.t).join(" / ")}`);
     if (s.prodType) { L.push(`  결과물: ${PRODUCTS[s.prodType].name}`);
       if (s.prodType === "check") { claimsOf(t).forEach(c => L.push(`   - “${c.c}” → ${(s.locked && s.locked["v_" + c.id]) || p["v_" + c.id] || "?"}: ${((s.locked && s.locked["r_" + c.id]) || p["r_" + c.id] || "").trim()}${s.judged && c.a ? ` [참고 판정 ${c.a}]` : ""}`)); if (p.rev) L.push(`   바뀐 생각: ${p.rev.trim()}`); }
-      else fieldsOf(t, s).forEach(k => p[k] && String(p[k]).trim() && L.push(`   ${k}: ${String(p[k]).trim()}`)); }
+      else fieldsOf(t, s).forEach(k => p[k] && String(p[k]).trim() && L.push(`   ${FLABEL[k] || k}: ${String(p[k]).trim()}`)); }
     L.push(`  돌아보기: ${s.refl.trim()}`, ""); });
   return L.join("\n");
 }
@@ -391,12 +424,12 @@ function report() {
     <p class="su-tiny su-muted" style="margin:0">내려받은 파일은 선생님께 제출하면 교사 대시보드에 모입니다. 공용 기기라면 내려받은 뒤 처음 화면의 '이 기기에서 내 기록 지우기'를 눌러 주세요.</p></section>`;
 }
 function download() {
-  const out = { app: "책장 옆 식탁 v1.2", activityId: "read-and-eat", 작성: new Date().toISOString(), 이름: S.name, 모둠: S.team, 도서: S.book.title ? { ...S.book, excerpt: undefined } : null,
+  const out = { app: "책장 옆 식탁 v1.3", activityId: "read-and-eat", 작성: new Date().toISOString(), 이름: S.name, 모둠: S.team, 도서: S.book.title ? { ...S.book, excerpt: undefined } : null,
     글: TEXTS.filter(t => S.t[t.id]).map(t => { const s = S.t[t.id]; return { id: t.id, 제목: t.title, 갈래: t.genre, 단계: STEPS[s.step], 완료: s.done, 읽기전: s.pre, 밑줄: Object.fromEntries(PENS.map(p => [p[1], tagCount(s, p[0], t)])),
       // 실제 도서 발췌는 저작권 때문에 문장을 내보내지 않고 펜 종류만 남긴다
-      밑줄문장: sentList(t).filter(x => s.tags[x.k]).map(x => ({ 펜: PEN[s.tags[x.k]], 문장: t.kind === "book" ? "(도서 발췌, 생략)" : x.s })), 질문: [s.q1, s.q2],
-      근거: s.ev.map(evById).filter(Boolean).map(e => ({ 제목: e.t, 값: e.v, 알레르기: e.al || null, 출처: e.s })),
-      결과물: s.prodType ? { 종류: PRODUCTS[s.prodType].name, 내용: Object.fromEntries(fieldsOf(t, s).map(k => [k, s.prod[k] || ""])), 처음판정: s.locked || null, 주장: t.claims && s.judged ? claimsOf(t).map(c => ({ id: c.id, 문장: c.c, 참고: c.a, 다른인정: c.alt || [] })) : null, 점검: prodCheck(t, s).map(c => ({ 항목: c[0], 통과: c[1] })) } : null, 돌아보기: s.refl }; }) };
+      밑줄문장: sentList(t).filter(x => s.tags[x.k]).map(x => ({ 펜: PEN[s.tags[x.k]], 문장: t.kind === "book" || (t.kind === "mag" && !t.claims.some(c => c.c === x.s)) ? "(발췌, 생략)" : x.s })), 질문: [s.q1, s.q2],
+      근거: s.ev.map(evById).filter(Boolean).map(e => ({ 제목: e.t, 값: e.v, 알레르기: e.al || null, 출처: e.s, 수준: e.lv || null })), 서지: t.mag ? `${t.mag.series} ${t.mag.issue} 「${t.mag.title}」(${t.mag.date})` : undefined, 종이로읽음: t.kind === "mag" ? !!s.paper : undefined,
+      결과물: s.prodType ? { 종류: PRODUCTS[s.prodType].name, 내용: Object.fromEntries(fieldsOf(t, s).map(k => [k, s.prod[k] || ""])), 처음판정: s.locked || null, 주장: t.claims && s.judged ? claimsOf(t).map(c => ({ id: c.id, 문장: c.c, 쪽: c.pg || null, 참고: c.a, 다른인정: c.alt || [] })) : null, 점검: prodCheck(t, s).map(c => ({ 항목: c[0], 통과: c[1] })) } : null, 돌아보기: s.refl }; }) };
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: "application/json" }));
   a.download = `책장옆식탁_${S.name || "이름없음"}.json`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
@@ -472,9 +505,10 @@ document.addEventListener("click", e => {
   if (a === "judge") { const cl = claimsOf(t); OWN_CITES = citesOf(s); if (!cl.every(c => s.prod["v_" + c.id] && meaningful(s.prod["r_" + c.id]) >= 8)) return say("판정과 근거를 모두 내 말로 써야 열 수 있어요.");
     s.locked = Object.fromEntries(cl.flatMap(c => [["v_" + c.id, s.prod["v_" + c.id]], ["r_" + c.id, s.prod["r_" + c.id]]])); s.judged = true; save(); say("처음 답을 저장하고 참고 판정을 열었어요."); return keep("#w-rev"); }
   if (a === "cite") { const e = evById(b.dataset.id); if (!e) return; const flds = fieldsOf(t, s).filter(k => !k.startsWith("v_"));
-    const k = lastField && flds.includes(lastField) && document.getElementById("w-" + lastField) ? lastField : flds.find(f => document.getElementById("w-" + f) && /plan|r1|^r_/.test(f)) || flds[0];
+    const k = lastField && flds.includes(lastField) && document.getElementById("w-" + lastField) ? lastField : flds.find(f => document.getElementById("w-" + f) && /plan|r1|^r_|aidata/.test(f)) || flds[0];
     if (!k) return; s.prod[k] = ((s.prod[k] || "").trim() + " " + cite(e)).trim(); s.done = false; save(); say("근거를 넣었어요."); return keep(`#w-${CSS.escape(k)}`); }
   if (a === "finish") { s.done = true; save(); say("저장했어요."); return keep(); }
+  if (a === "paper") { s.paper = !s.paper; save(); say(s.paper ? "종이 원문 읽기를 표시했어요." : "표시를 지웠어요."); return keep('[data-act="paper"]'); }
   if (a === "down") return download();
   if (a === "copy") { const txt = reportText(); (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => say("복사했어요."), () => say("복사하지 못했어요. 글을 직접 선택해 복사해 주세요.")); }
 });
@@ -486,6 +520,7 @@ document.addEventListener("input", e => {
   if (el.dataset.book) { S.book[el.dataset.book] = el.value; save(); if (el.dataset.book === "excerpt") { const p = el.closest(".su-card").querySelector(".su-tiny"); if (p) p.textContent = `문장 ${sentList(T("book")).length}개를 찾았어요.`; if (s) refreshNav(t, s); } return; }
   if (!s) return;
   if (el.id === "evq") { if (e.isComposing) return; return onEvq(el, s, t); } // 한글 조합 중에는 결과 목록만, 조합이 끝난 뒤 갱신
+  if (el.dataset.mx) { s.ex = el.value; save(); return refreshNav(t, s); }
   if (el.dataset.k) { s[el.dataset.k] = el.value; if (el.dataset.k !== "refl") s.done = false; save(); return refreshNav(t, s); }
   if (el.dataset.w) { s.prod[el.dataset.w] = el.value; s.done = false; save(); return refreshNav(t, s); }
 });
