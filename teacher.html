@@ -920,10 +920,11 @@ function lunchCsv(){
 /* v1.2부터 광고 글의 결과물에 '주장'(참고 판정)이 있다. 처음판정은 참고 판정 공개 전에 잠근 값 */
 const R_PENS=["주장","근거","반론","과학 개념","의문"], R_VERD=["사실","과장","거짓","판단 보류","의견"];
 const R_FIELD={ to:"받는 사람", feel:"공감", sci:"과학 설명", plan:"제안", end:"마무리", claim:"주장", r1:"근거 1", w1:"근거 1이 주장을 받치는 이유", r2:"근거 2", w2:"근거 2가 주장을 받치는 이유", counter:"예상 반론", rebut:"재반론", rev:"바뀐 생각",
+  pick:"비교할 정책과 나라", diff:"같은 점과 다른 점", korea:"우리 학교·지역으로 옮긴다면", who:"영향을 받는 사람의 입장", act:"내가 할 수 있는 일",
   aiwhat:"AI가 고려한 것", aimiss:"AI가 모르는 나의 조건", aidata:"데이터로 확인한 것", mine:"나의 선택과 이유", delegate:"AI에게 맡길 판단과 맡기지 않을 판단" };
 function rTexts(r){ return Array.isArray(r.글)?r.글.filter(Boolean):[]; }
 function rByText(){ const by={}; reads.forEach(r=>rTexts(r).forEach(t=>{ (by[t.id]=by[t.id]||{ id:t.id, 제목:t.제목, 갈래:t.갈래, list:[] }).list.push({ r, t }); }));
-  const ord=["story","ad","column","law","mag48","mag53","book"]; return Object.values(by).sort((a,b)=>ord.indexOf(a.id)-ord.indexOf(b.id)); }
+  const ord=["story","ad","column","law","world","aiplate","mag48","mag53","book"]; return Object.values(by).sort((a,b)=>ord.indexOf(a.id)-ord.indexOf(b.id)); }
 /* 점검표 항목 이름에서 학생마다 달라지는 부분(개수, 음식 이름)을 걷어 같은 항목끼리 묶는다 */
 function rItemKey(l){ l=String(l||"").replace(/\(\d+\/\d+\)/,"").trim();
   if(/먹을 수 없는 음식/.test(l)) return "알레르기 학생이 먹을 수 없는 음식 카드를 인용하지 않음";
@@ -991,7 +992,8 @@ function rRoster(){
 }
 function rProdHTML(t){ const p=t.결과물; if(!p) return '<div class="dline"><span class="no">결과물 없음</span></div>';
   const c=p.내용||{}, lk=p.처음판정;
-  if(Array.isArray(p.주장)||Object.keys(c).some(k=>/^v_/.test(k))){ const cl=Array.isArray(p.주장)?p.주장:Object.keys(c).filter(k=>/^v_/.test(k)).map(k=>({ id:k.slice(2), 문장:"주장 "+(+k.slice(2)+1) }));
+  const isCheck=p.종류?/주장 검증/.test(p.종류):(Array.isArray(p.주장)||Object.keys(c).some(k=>/^v_/.test(k)));
+  if(isCheck){ const cl=Array.isArray(p.주장)?p.주장:Object.keys(c).filter(k=>/^v_/.test(k)).map(k=>({ id:k.slice(2), 문장:"주장 "+(+k.slice(2)+1) }));
     return cl.map(x=>{ const v=(lk&&lk["v_"+x.id])||c["v_"+x.id], why=(lk&&lk["r_"+x.id])||c["r_"+x.id], good=x.참고&&(v===x.참고||(x.다른인정||[]).includes(v));
       return `<div class="dline"><span class="lab">${esc(+x.id+1)}</span>“${esc(x.문장)}” → <b style="color:${!x.참고?"var(--txt)":good?"var(--green)":"var(--amber)"}">${esc(v||"?")}</b>${x.참고?` <span style="color:var(--faint)">참고 ${esc(x.참고)}${(x.다른인정||[]).length?" · 인정 "+x.다른인정.map(esc).join("·"):""}</span>`:""}<div class="dessay">${esc(why||"—")}</div></div>`; }).join("")
       +(c.rev?`<div class="dline"><span class="lab">바뀐 생각</span><div class="dessay">${esc(c.rev)}</div></div>`:""); }
