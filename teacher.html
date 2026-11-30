@@ -992,7 +992,8 @@ function rRoster(){
 }
 function rProdHTML(t){ const p=t.결과물; if(!p) return '<div class="dline"><span class="no">결과물 없음</span></div>';
   const c=p.내용||{}, lk=p.처음판정;
-  if(Array.isArray(p.주장)||Object.keys(c).some(k=>/^v_/.test(k))){ const cl=Array.isArray(p.주장)?p.주장:Object.keys(c).filter(k=>/^v_/.test(k)).map(k=>({ id:k.slice(2), 문장:"주장 "+(+k.slice(2)+1) }));
+  const isCheck=p.종류?/주장 검증/.test(p.종류):(Array.isArray(p.주장)||Object.keys(c).some(k=>/^v_/.test(k)));
+  if(isCheck){ const cl=Array.isArray(p.주장)?p.주장:Object.keys(c).filter(k=>/^v_/.test(k)).map(k=>({ id:k.slice(2), 문장:"주장 "+(+k.slice(2)+1) }));
     return cl.map(x=>{ const v=(lk&&lk["v_"+x.id])||c["v_"+x.id], why=(lk&&lk["r_"+x.id])||c["r_"+x.id], good=x.참고&&(v===x.참고||(x.다른인정||[]).includes(v));
       return `<div class="dline"><span class="lab">${esc(+x.id+1)}</span>“${esc(x.문장)}” → <b style="color:${!x.참고?"var(--txt)":good?"var(--green)":"var(--amber)"}">${esc(v||"?")}</b>${x.참고?` <span style="color:var(--faint)">참고 ${esc(x.참고)}${(x.다른인정||[]).length?" · 인정 "+x.다른인정.map(esc).join("·"):""}</span>`:""}<div class="dessay">${esc(why||"—")}</div></div>`; }).join("")
       +(c.rev?`<div class="dline"><span class="lab">바뀐 생각</span><div class="dessay">${esc(c.rev)}</div></div>`:""); }
