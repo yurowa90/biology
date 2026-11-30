@@ -1,0 +1,162 @@
+<!doctype html>
+<!--
+  학생 활동지(인쇄용 A4 4장) — 통합과학2 × 영양·식생활 4차시
+  · 지도안 활동과 수업 슬라이드 번호에 맞춘다. 기기가 부족한 교실에서는 앱 대신 이 종이로 진행할 수 있다
+  · 수치는 수업 슬라이드·앱에 쓴 확인 값만 쓴다. 학생의 키·몸무게·BMI를 적는 칸은 두지 않는다
+  · 책 본문은 싣지 않는다(서지와 읽기 질문만)
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>학생 활동지 · 읽고, 따지고, 식탁을 바꿔요</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@700;800;900&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+/* 종이 한 장 = 한 차시. 화면에서는 A4 비율 카드, 인쇄하면 쪽마다 나뉜다 */
+:root{--paper:#fff;--desk:#E9EEF0;--ink:#15212A;--muted:#55636D;--line:#9AA8B0;--soft:#E2E8EA;--leaf:#2E7A4D;--salt:#2457A6;--warn:#B8362B;--lav:#5B45A8;
+  --disp:"Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--desk);color:var(--ink);font:13.5px/1.55 var(--body);padding:24px max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px))}
+.bar{max-width:210mm;margin:0 auto 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.bar a{color:var(--salt);font-weight:600}
+.bar button{font:700 14px var(--body);padding:8px 16px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer}
+.sheet{background:var(--paper);width:100%;max-width:210mm;min-height:297mm;margin:0 auto 20px;padding:14mm 13mm;display:flex;flex-direction:column;gap:10px;box-shadow:0 2px 14px rgba(21,33,42,.12)}
+.head{display:flex;justify-content:space-between;gap:12px;border-bottom:3px solid var(--ink);padding-bottom:6px;align-items:flex-end;flex-wrap:wrap}
+.head h1{font:900 21px var(--disp);margin:0}
+.head .k{font:700 11.5px var(--body);color:var(--leaf);letter-spacing:.04em}
+.who{display:flex;gap:14px;font-size:12.5px;white-space:nowrap}
+.who span{border-bottom:1px solid var(--ink);min-width:62px;display:inline-block}
+h2{font:800 14.5px var(--disp);margin:4px 0 0;display:flex;gap:8px;align-items:center}
+h2 .t{font:700 11px var(--body);padding:1px 8px;border-radius:999px;color:#fff;background:var(--leaf)}
+h2 .t.s{background:var(--salt)} h2 .t.w{background:var(--warn)} h2 .t.l{background:var(--lav)}
+.box{border:1.5px solid var(--line);border-radius:8px;padding:8px 10px}
+.read{background:var(--soft);border-radius:8px;padding:8px 10px;font-size:12.5px}
+.lines{height:var(--h,48px);background:repeating-linear-gradient(transparent 0 23px,var(--line) 23px 24px)}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{border:1px solid var(--line);padding:5px 6px;vertical-align:top;text-align:left}
+th{background:var(--soft);font-weight:700}
+td.blank{height:30px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mark{font-size:12px;color:var(--muted)}
+.chk{display:inline-block;width:12px;height:12px;border:1.5px solid var(--ink);border-radius:3px;vertical-align:-2px;margin-right:4px}
+.calc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13.5px}
+span.calc{display:inline-flex;vertical-align:bottom}
+.calc .b{display:inline-block;min-width:54px;border-bottom:1.5px solid var(--ink);height:20px}
+.foot{margin-top:auto;font-size:10.5px;color:var(--muted);border-top:1px solid var(--soft);padding-top:6px}
+.wrapt{overflow-x:auto}
+@media (max-width:640px){.sheet{min-height:0;padding:16px}.grid2{grid-template-columns:1fr}}
+@media print{
+  @page{size:A4;margin:0}
+  body{background:#fff;padding:0}
+  .bar{display:none}
+  .sheet{box-shadow:none;margin:0;max-width:none;width:210mm;height:297mm;min-height:0;page-break-after:always;break-after:page;overflow:hidden}
+  .sheet:last-child{page-break-after:auto;break-after:auto}
+}
+</style>
+</head>
+<body>
+<div class="bar"><a href="../index.html">← 수업 세트로</a><button type="button" onclick="window.print()">인쇄하기 (A4 4장)</button></div>
+
+<!-- ───────── 1차시 ───────── -->
+<section class="sheet" aria-label="1차시 활동지">
+  <div class="head"><div><div class="k">1차시 · 같은 점심, 다른 나라 · 슬라이드 1–8</div><h1>숫자를 믿기 전에 묻는다</h1></div><div class="who">반 <span></span> 번호 <span></span> 이름 <span></span></div></div>
+  <h2><span class="t">읽기</span>마놀린 48호 「소아비만의 위험성」(2025. 5. 15.)</h2>
+  <div class="read">읽으면서 표시하기: <b>⭕ 숫자</b> · <b>〰 '~라고 합니다'</b> · <b>❓ 믿기 어려운 곳</b></div>
+  <div class="box"><b>읽기 전 내 생각</b> <span class="mark">(정답이 없어요. 지금 생각을 솔직하게)</span><div class="lines" style="--h:48px"></div></div>
+  <h2><span class="t">데이터</span>숫자 탐정: 한국 성인 비만율, 8.4%일까 37.2%일까?</h2>
+  <table><tr><th style="width:22%">숫자</th><th>언제?</th><th>누구를?</th><th>어떤 기준으로?</th></tr>
+    <tr><td>8.4%</td><td class="blank"></td><td></td><td></td></tr><tr><td>37.2%</td><td class="blank"></td><td></td><td></td></tr></table>
+  <h2><span class="t">판정</span>주장 판정표 <span class="mark">판정: 사실 · 과장 · 거짓 · 판단 보류 · 의견</span></h2>
+  <div class="wrapt"><table>
+    <tr><th style="width:6%;white-space:nowrap">번호</th><th style="width:28%">주장(앱 「같은 점심, 다른 나라」에서 옮겨 쓰기)</th><th style="width:12%">처음 판정</th><th>근거 카드(출처·연도)</th><th style="width:12%">근거 수준</th><th style="width:12%">최종 판정</th></tr>
+    <tr><td>1</td><td class="blank" style="height:26px"></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>2</td><td class="blank" style="height:26px"></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>3</td><td class="blank" style="height:26px"></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>4</td><td class="blank" style="height:26px"></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>5</td><td class="blank" style="height:26px"></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>6</td><td class="blank" style="height:26px"></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>7</td><td class="blank" style="height:26px"></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>8</td><td class="blank" style="height:26px"></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>9</td><td class="blank" style="height:26px"></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>10</td><td class="blank" style="height:26px"></td><td></td><td></td><td></td><td></td></tr>
+  </table></div>
+  <p class="mark">근거 수준(높은 순): 메타분석 › 무작위 대조 실험 › 관찰 연구 › 기관 통계 › 동료 검토 전 연구 › 보도. 아래라고 거짓은 아니에요. 대신 "~라는 예비 결과가 있다"처럼 조심해서 말해요.</p>
+  <div class="box"><b>🎟 출구 카드</b> 나는 <span class="calc"><span class="b"></span></span>번 주장을 <span class="calc"><span class="b"></span></span>(으)로 판정했는데, <div class="lines" style="--h:48px"></div>때문에 <span class="calc"><span class="b"></span></span>(으)로 생각이 바뀌었다.</div>
+  <div class="foot">출처: WHO 세계보건관측소 NCD_BMI_30A(2024, BMI 30 이상 추정) · 국가지표체계 비만 유병률(BMI 25 이상, 2023). 몸무게·키는 적지 않아요.</div>
+</section>
+
+<!-- ───────── 2차시 ───────── -->
+<section class="sheet" aria-label="2차시 활동지">
+  <div class="head"><div><div class="k">2차시 · 당·나트륨 정책, 나라 옮겨 보기 · 슬라이드 9–16</div><h1>다른 나라의 정책을 우리 학교로</h1></div><div class="who">반 <span></span> 번호 <span></span> 이름 <span></span></div></div>
+  <h2><span class="t s">읽기</span>『지리 레시피』(강재호, 황금비율, 2015) 1장 '양념' 중 소금·설탕</h2>
+  <div class="box"><b>읽기 질문</b> 설탕과 소금은 어느 땅에서, 누구의 노동으로 우리 식탁에 왔을까요?<div class="lines" style="--h:48px"></div></div>
+  <div class="box"><b>개념 확인</b> 남는 에너지 → <span class="calc"><span class="b"></span></span>(효소가 필요한 화학 반응) → <span class="calc"><span class="b"></span></span> → 지방세포에 저장.
+    '절약 유전자'는 사실일까, 가설일까? <span class="chk"></span>사실 <span class="chk"></span>논쟁 중인 가설 &nbsp; 이유:<div class="lines" style="--h:24px"></div></div>
+  <h2><span class="t s">세계시민</span>나라 옮겨 보기 보고서</h2>
+  <table>
+    <tr><th style="width:30%">칸</th><th>내 생각(근거 카드 2장 이상 인용)</th></tr>
+    <tr><td>① 비교할 정책과 나라 두 곳<br><span class="mark">칠레 경고 표시 · 멕시코 가당 음료세 · 영국 부담금 · 일본 식육</span></td><td class="blank" style="height:44px"></td></tr>
+    <tr><td>② 같은 점과 다른 점<br><span class="mark">환경·제도·문화·소득</span> <b>[인지]</b></td><td style="height:52px"></td></tr>
+    <tr><td>③ 우리 학교·지역으로 옮긴다면 <b>[인지]</b></td><td style="height:52px"></td></tr>
+    <tr><td>④ 영향을 받는 사람의 입장<br><span class="mark">형평·낙인</span> <b>[사회정서]</b></td><td style="height:52px"></td></tr>
+    <tr><td>⑤ 내가 할 수 있는 일<br><span class="mark">개인·학교·지역</span> <b>[행동]</b></td><td style="height:52px"></td></tr>
+  </table>
+  <h2><span class="t l">말 바꾸기</span>낙인 없는 말로 고쳐 쓰기</h2>
+  <table><tr><th style="width:40%">이렇게 말하면</th><th>이렇게 바꿔요</th></tr>
+    <tr><td>"비만인"</td><td class="blank"></td></tr><tr><td>"의지가 약해서 그래"</td><td class="blank"></td></tr><tr><td>"그 나라 사람들은 원래…"</td><td class="blank"></td></tr></table>
+  <div class="box"><b>동료 비평</b> <span class="chk"></span>근거가 주장을 받치는가 <span class="chk"></span>근거 수준은 충분한가 <span class="chk"></span>누군가를 탓하지 않는가 &nbsp; 한 줄 의견:<div class="lines" style="--h:24px"></div></div>
+  <div class="foot">세계시민교육 세 영역: UNESCO(2015). 정책 효과: 칠레 Taillie 외(2020), 멕시코 Colchero 외(2016), 영국 Rogers 외(2023).</div>
+</section>
+
+<!-- ───────── 3차시 ───────── -->
+<section class="sheet" aria-label="3차시 활동지">
+  <div class="head"><div><div class="k">3차시 · 데이터로 내 식탁의 당·나트륨 읽기 · 슬라이드 17–23</div><h1>라벨과 기록이 말해 주는 것</h1></div><div class="who">반 <span></span> 번호 <span></span> 이름 <span></span></div></div>
+  <h2><span class="t w">읽기</span>『알고 먹으면 더 맛있는 요리 생물학』(오구라 아키히코, 계단, 2017) 1강 '맛'</h2>
+  <div class="box"><b>읽기 질문</b> 단맛에 끌리는 까닭은 몸(유전·미각)에 있을까, 환경에 있을까? 둘 다라면 나는 무엇을 바꿀 수 있을까?<div class="lines" style="--h:48px"></div></div>
+  <h2><span class="t">데이터</span>% 기준치 계산 <span class="mark">% 기준치 = 함량 ÷ 1일 영양성분 기준치 × 100 (당류 100 g · 나트륨 2,000 mg)</span></h2>
+  <div class="grid2">
+    <div class="box calc">🥤 에너지음료 1캔 당류 38 g → 38 ÷ <span class="b"></span> × 100 = <span class="b"></span> %</div>
+    <div class="box calc">🍜 컵라면(큰컵) 나트륨 1,700 mg → 1,700 ÷ <span class="b"></span> × 100 = <span class="b"></span> %</div>
+  </div>
+  <h2><span class="t">데이터</span>민재(가상 인물)의 7일 나트륨 <span class="mark">하루 기준 2,300 mg(만성질환위험감소섭취량)</span></h2>
+  <table><tr><th>날</th><th>1일</th><th>2일</th><th>3일</th><th>4일</th><th>5일</th><th>6일</th></tr>
+    <tr><th>저녁</th><td>편의점</td><td>편의점</td><td>집</td><td>편의점</td><td>편의점</td><td>집</td></tr>
+    <tr><th>나트륨(mg)</th><td>3,900</td><td>4,200</td><td>2,400</td><td>4,100</td><td>3,800</td><td>2,600</td></tr>
+    <tr><th>2,300 넘음?</th><td></td><td></td><td></td><td></td><td></td><td></td></tr></table>
+  <div class="box"><b>상관과 인과</b> 편의점 저녁인 날 나트륨이 높다. 이것만으로 '편의점이 원인'이라고 말할 수 있을까? 다른 변인은?<div class="lines" style="--h:48px"></div></div>
+  <h2><span class="t l">AI</span>AI 알림 판정</h2>
+  <div class="read">AI: "흰죽은 단백질이 풍부해 회복에 좋고, 계란찜은 순해서 누구나 안심하고 먹을 수 있어요."<br>메뉴 데이터: 흰죽 1인분 단백질 3.5 g · 계란찜 1인분 나트륨 958 mg, 알레르기 1번(알류)</div>
+  <div class="box">내 판정: <span class="chk"></span>수용 <span class="chk"></span>검증 필요 <span class="chk"></span>보완 후 사용 <span class="chk"></span>거부 &nbsp; 이유:<div class="lines" style="--h:24px"></div></div>
+  <div class="box"><b>✍ 실행 의도</b> <b>만약</b> <span class="calc"><span class="b" style="min-width:200px"></span></span> (이)면, <b>그러면</b> <span class="calc"><span class="b" style="min-width:200px"></span></span> 하겠다.</div>
+  <div class="foot">라벨·기록 값은 앱 「식탁 상담소」의 수업용 가상 자료. 기준: 식품 등의 표시·광고에 관한 법률 시행규칙 [별표 5], 2025 한국인 영양소 섭취기준. 건강 정보는 실제 AI에 넣지 않아요(개인정보 보호법 제23조).</div>
+</section>
+
+<!-- ───────── 4차시 ───────── -->
+<section class="sheet" aria-label="4차시 활동지">
+  <div class="head"><div><div class="k">4차시 · 당·나트륨을 줄인 세계 식량의 날 급식 · 슬라이드 24–28</div><h1>우리가 짜는 10월 16일 급식</h1></div><div class="who">반 <span></span> 번호 <span></span> 이름 <span></span></div></div>
+  <h2><span class="t w">읽기</span>『오늘 급식은 과학입니다』(이광렬, 데이스타, 2026) 2장 '카레는 어떻게 세계를 돌아 우리에게 왔을까?'</h2>
+  <div class="box"><b>읽기 질문</b> 세계 음식을 급식에 넣을 때 무엇을 지키고, 무엇을 바꿔야 할까?<div class="lines" style="--h:24px"></div></div>
+  <div class="grid2">
+    <div><h2><span class="t">데이터</span>국·김치 나트륨(1인분)</h2>
+      <table><tr><th>메뉴</th><th>mg</th><th>메뉴</th><th>mg</th></tr>
+        <tr><td>콩나물국</td><td>371</td><td>부대찌개</td><td>692</td></tr>
+        <tr><td>쇠고기미역국</td><td>434</td><td>마라탕</td><td>752</td></tr>
+        <tr><td>된장찌개</td><td>572</td><td>바지락미역국</td><td>912</td></tr>
+        <tr><td>육개장</td><td>668</td><td>쌀국수</td><td>2,057</td></tr>
+        <tr><td>배추김치</td><td>301</td><td>깍두기</td><td>492</td></tr></table>
+      <p class="mark">한 끼 나트륨 참고값 767 mg(하루 2,300 mg의 3분의 1, 수업용. 학교급식법 시행규칙 [별표 3]에는 나트륨 기준이 없음)</p></div>
+    <div><h2><span class="t s">설계</span>내 식판</h2>
+      <table><tr><th>칸</th><th>메뉴</th><th>나트륨(mg)</th></tr>
+        <tr><td>밥</td><td class="blank"></td><td></td></tr><tr><td>국</td><td class="blank"></td><td></td></tr><tr><td>주찬</td><td class="blank"></td><td></td></tr><tr><td>부찬</td><td class="blank"></td><td></td></tr><tr><td>김치</td><td class="blank"></td><td></td></tr><tr><th colspan="2">합계(앱에서 확인)</th><td></td></tr></table>
+      <p class="mark">세계 음식 하나 이상 넣기 · 앱 「급식실의 1년」 10월</p></div>
+  </div>
+  <div class="box"><b>'꼭' 조건</b> <span class="chk"></span>알레르기 대체식 확인 <span class="chk"></span>식사 원칙(종교·채식 등) 확인 <span class="chk"></span>나트륨 참고값 확인</div>
+  <div class="box"><b>포기한 것과 이유</b> (판정 결과와 메뉴 데이터를 근거로)<div class="lines" style="--h:48px"></div></div>
+  <div class="box"><b>우리 반 약속</b> 만약 <span class="calc"><span class="b" style="min-width:170px"></span></span> (이)면, <span class="calc"><span class="b" style="min-width:190px"></span></span> 하겠다.</div>
+  <h2><span class="t l">성찰</span>단원 성찰: 나는 무엇이 자랐나?</h2>
+  <table><tr><th style="width:24%">역량</th><th>가장 자란 것에 ✔, 증거(내 산출물 한 줄)</th></tr>
+    <tr><td><span class="chk"></span>데이터 분석</td><td class="blank"></td></tr><tr><td><span class="chk"></span>세계시민</td><td class="blank"></td></tr><tr><td><span class="chk"></span>당·나트륨 자기관리</td><td class="blank"></td></tr></table>
+  <div class="foot">메뉴 값: 식약처 전국통합식품영양성분정보 표준데이터(중고등학교급식 1인분, 앱 메뉴 데이터). 세계 식량의 날: 10월 16일, FAO 창설일. 약속과 계획은 평가하지 않아요.</div>
+</section>
+</body>
+</html>
