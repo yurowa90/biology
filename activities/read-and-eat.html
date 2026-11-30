@@ -85,6 +85,7 @@ const PRODUCTS = {
   letter: { name: "인물에게 쓰는 상담 편지", why: "이야기 속 인물의 마음을 헤아리면서, 과학 개념으로 오해를 풀고 근거 있는 식사 방법을 제안해요.", fields: ["to", "feel", "sci", "plan", "end"] },
   check: { name: "주장 검증 보고서", why: "글에 나온 주장을 하나씩 사실·과장·거짓·판단 보류로 나누고, 판단 근거와 출처를 적어요.", fields: null },
   argue: { name: "설득하는 글(제안서)", why: "주장 → 근거와 '왜 이 근거가 주장을 받치나' → 예상 반론 → 재반론 → 결론의 틀로 우리 학교에 제안해요.", fields: ["claim", "r1", "w1", "r2", "w2", "counter", "rebut", "end"] },
+  transfer: { name: "나라 옮겨 보기 보고서", why: "다른 나라의 정책을 우리 학교·지역으로 옮긴다면 어떤 조건이 필요한지, 누가 영향을 받는지 따져 보고 내가 할 수 있는 일을 정해요.", fields: ["pick", "diff", "korea", "who", "act"] },
   ai: { name: "AI 식단 추천 검증", why: "AI가 추천한 식단을 데이터로 확인하고, AI가 모르는 나의 조건과 취향을 더해 내 선택을 근거와 함께 밝혀요.", fields: ["aiwhat", "aimiss", "aidata", "mine", "delegate"] }
 };
 /* 판정 범주의 조작적 정의(학생 화면에 보임) */
@@ -311,6 +312,11 @@ function prodCheck(t, s) {
   if (type === "check") { const cl = claimsOf(t); const done = cl.filter(c => p["v_" + c.id] && meaningful(p["r_" + c.id]) >= 8).length;
     return [[`주장 판정과 내 말로 쓴 근거(${done}/${cl.length})`, done === cl.length && cl.length > 0], ["근거 카드 인용 한 번 이상", cited],
       ["참고 판정과 비교해 무엇이 바뀌었는지(안 바뀌었는지) 쓰기", !t.claims || (s.judged && meaningful(p.rev) >= 8)], ...lvRow]; }
+  if (type === "transfer") { const ctry = [...new Set(citedEv.filter(e => e.country && e.country !== "한국").map(e => e.country))];
+    return [["비교할 정책과 나라 두 곳", meaningful(p.pick) >= 10], [`다른 나라 카드 두 나라 이상 인용(지금 ${ctry.length}곳${ctry.length ? ": " + ctry.join(", ") : ""})`, ctry.length >= 2],
+      ["한국 자료 카드 인용", citedEv.some(e => e.country === "한국")], ["같은 점과 다른 점(환경·제도·문화·소득)", meaningful(p.diff) >= 20],
+      ["우리 학교·지역으로 옮길 때의 조건과 걸림돌", meaningful(p.korea) >= 20], ["영향을 받는 사람의 입장(형평·낙인)", meaningful(p.who) >= 15], ["내가 할 수 있는 일(개인·학교·지역)", meaningful(p.act) >= 15],
+      ...(t.stigma ? [[STIGMA.test(mine) ? "⚠ 사람을 탓하거나 낮추는 표현이 있어요. 사람을 먼저 쓰고, 개인 탓이 아니라 환경·제도를 다뤄요" : "사람을 탓하거나 낮추는 표현 없음", null]] : []), ...lvRow]; }
   if (type === "ai") return [["AI가 고려한 것(내 말로)", meaningful(p.aiwhat) >= 10], ["AI가 모르는 나의 조건(알레르기·취향·문화·그날 상황)", meaningful(p.aimiss) >= 15],
     ["데이터로 확인하기: 식약처 음식 카드 인용과 내 해석", citedEv.some(e => e.m) && meaningful(p.aidata) >= 15], ["나의 최종 선택과 이유(취향 + 근거)", meaningful(p.mine) >= 15],
     ["AI에게 맡겨도 되는 판단과 맡기면 안 되는 판단", meaningful(p.delegate) >= 15], ...lvRow, ["AI 답이 틀렸다고 단정하기보다, 무엇을 확인했고 무엇은 확인하지 못했는지 구분했는지 다시 읽어요", null]];
@@ -383,7 +389,7 @@ function readingHTML(t, s) {
     return `<button class="sent${tg ? " t-" + tg : ""}" data-act="tag" data-k="${k}" aria-pressed="${!!tg}" aria-label="${esc(x)}${tg ? " (" + PEN[tg] + ")" : ""}">${esc(x)}${tg ? `<sup>${PEN[tg]}</sup>` : ""}</button> `; }).join("")}</p>`).join("")}</div>`;
 }
 function evCard(e, s, warn) { const on = s.ev.includes(e.id);
-  return `<div class="ev${warn ? " warn" : ""}">${e.lv ? `<span class="su-tag${/동료 검토 전|보도/.test(e.lv) ? " warn" : ""}">근거 수준: ${esc(e.lv)}</span>` : ""}<b>${warn ? "⚠ " : ""}${esc(e.t)}</b><span class="num">${esc(e.v)}</span>${e.al ? `<span class="su-small">${esc(e.al)}</span>` : ""}${e.note ? `<span class="su-tiny su-muted">${esc(e.note)}</span>` : ""}${warn ? `<span class="su-small"><b>${esc(warn)}</b></span>` : ""}<span class="src">${esc(e.s)}</span>
+  return `<div class="ev${warn ? " warn" : ""}">${e.country ? `<span class="su-tag">🌏 ${esc(e.country)}</span>` : ""}${e.lv ? `<span class="su-tag${/동료 검토 전|보도/.test(e.lv) ? " warn" : ""}">근거 수준: ${esc(e.lv)}</span>` : ""}<b>${warn ? "⚠ " : ""}${esc(e.t)}</b><span class="num">${esc(e.v)}</span>${e.al ? `<span class="su-small">${esc(e.al)}</span>` : ""}${e.note ? `<span class="su-tiny su-muted">${esc(e.note)}</span>` : ""}${warn ? `<span class="su-small"><b>${esc(warn)}</b></span>` : ""}<span class="src">${esc(e.s)}</span>
     <button class="su-btn sm ${on ? "" : "ghost"}" data-act="ev" data-id="${e.id}" aria-pressed="${on}">${on ? "✓ 모은 근거" : "근거로 모으기"}</button></div>`; }
 function evResults(t, s) {
   const q = (s.q || "").trim(), names = q ? M.filter(m => m.n.includes(q)).map(m => m.n) : (t.suggest || []);
@@ -417,6 +423,11 @@ function writeHTML(t, s) {
       : `<p class="su-muted">밑줄 읽기에서 '주장' 펜으로 칠한 문장이 여기 검증할 주장으로 나와요.</p>`);
     if (t.claims) body += s.judged ? fld("rev", "참고 판정과 비교해 보니, 내 생각이 바뀐 것(또는 바뀌지 않은 것)과 그 이유. 처음 판정과 근거는 그대로 남아요", "예: 3번은 달걀 크기를 몰라 '판단 보류'가 맞다고 생각이 바뀌었다. 2번은 영양정보가 법정 표시라 사실로 봐도 된다", 1)
       : `<div class="su-row"><button class="su-btn" data-act="judge" ${ready ? "" : "disabled"}>내 판정과 근거를 다 썼어요 → 참고 판정 보기</button></div><p class="su-tiny su-muted" style="margin:0">참고 판정을 열면 지금 쓴 판정과 근거가 처음 답으로 저장돼요.</p>`; }
+  else if (s.prodType === "transfer") body = fld("pick", "① 비교할 정책과 나라 두 곳", "예: 가당 음료 표시제 — 칠레와 멕시코", 1) +
+    fld("diff", "② 같은 점과 다른 점", "정책 내용, 결과, 그 나라의 환경·제도·음식 문화·소득은 어떻게 같고 다른가요? 나라 카드를 인용해요", 1) +
+    fld("korea", "③ 우리 학교·지역으로 옮긴다면", "한국 자료 카드를 인용해, 무엇이 필요하고 무엇이 걸림돌인지 써요(예: 급식 기준, 매점, 표시 제도)", 1) +
+    fld("who", "④ 영향을 받는 사람의 입장", "누가 이득을 보고 누가 부담을 지나요? 낙인이나 차별이 생기지 않으려면?", 1) +
+    fld("act", "⑤ 내가 할 수 있는 일", "개인 / 학교 / 지역 단위로 하나씩", 1);
   else if (s.prodType === "ai") body = `<div class="su-card tint-sky su-stack"><b>${esc(t.aiSample.q)}</b><p class="su-small" style="margin:0">${esc(t.aiSample.a)}</p><p class="su-tiny su-muted" style="margin:0">${esc(t.aiSample.note)}</p></div>` +
     fld("aiwhat", "① AI가 고려한 것", "AI 답에서 어떤 조건(날씨, 소화, 영양소 등)을 근거로 삼았나요?", 1) +
     fld("aimiss", "② AI가 모르는 나의 조건", "알레르기, 좋아하는 맛, 우리 집·문화, 오늘 상황처럼 AI가 묻지 않았거나 알 수 없는 것", 1) +
@@ -459,6 +470,7 @@ function readView() {
   return `<section class="su-stack">${top}${body}${nav}</section>`;
 }
 const FLABEL = { to: "받는 사람", feel: "공감", sci: "과학 설명", plan: "제안", end: "마무리", claim: "주장", r1: "근거 1", w1: "근거 1이 받치는 이유", r2: "근거 2", w2: "근거 2가 받치는 이유", counter: "예상 반론", rebut: "재반론",
+  pick: "비교할 정책과 나라", diff: "같은 점과 다른 점", korea: "우리 학교·지역으로 옮긴다면", who: "영향을 받는 사람의 입장", act: "내가 할 수 있는 일",
   aiwhat: "AI가 고려한 것", aimiss: "AI가 모르는 나의 조건", aidata: "데이터로 확인한 것", mine: "나의 선택과 이유", delegate: "AI에게 맡길 판단과 맡기지 않을 판단" };
 function reportText() {
   const L = [`책장 옆 식탁 — ${S.name || "이름 없음"}${S.team ? " · " + S.team : ""}`, ""];
@@ -585,7 +597,7 @@ document.addEventListener("click", e => {
   if (a === "judge") { const cl = claimsOf(t); OWN_CITES = citesOf(s); if (!cl.every(c => s.prod["v_" + c.id] && meaningful(s.prod["r_" + c.id]) >= 8)) return say("판정과 근거를 모두 내 말로 써야 열 수 있어요.");
     s.locked = Object.fromEntries(cl.flatMap(c => [["v_" + c.id, s.prod["v_" + c.id]], ["r_" + c.id, s.prod["r_" + c.id]]])); s.judged = true; save(); say("처음 답을 저장하고 참고 판정을 열었어요."); return keep("#w-rev"); }
   if (a === "cite") { const e = evById(b.dataset.id); if (!e) return; const flds = fieldsOf(t, s).filter(k => !k.startsWith("v_"));
-    const k = lastField && flds.includes(lastField) && document.getElementById("w-" + lastField) ? lastField : flds.find(f => document.getElementById("w-" + f) && /plan|r1|^r_|aidata/.test(f)) || flds[0];
+    const k = lastField && flds.includes(lastField) && document.getElementById("w-" + lastField) ? lastField : flds.find(f => document.getElementById("w-" + f) && /plan|r1|^r_|aidata|diff/.test(f)) || flds[0];
     if (!k) return; s.prod[k] = ((s.prod[k] || "").trim() + " " + cite(e)).trim(); s.done = false; save(); say("근거를 넣었어요."); return keep(`#w-${CSS.escape(k)}`); }
   if (a === "finish") { s.done = true; save(); say("저장했어요."); return keep(); }
   if (a === "paper") { s.paper = !s.paper; save(); say(s.paper ? "종이 원문 읽기를 표시했어요." : "표시를 지웠어요."); return keep('[data-act="paper"]'); }
