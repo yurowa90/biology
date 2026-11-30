@@ -1,0 +1,543 @@
+<!doctype html>
+<!--
+  수업용 프레젠테이션 — 「읽고, 따지고, 식탁을 바꿔요」 통합과학2 × 영양·식생활 4차시
+  · 지도안(교수·학습 지도안 4차시, 1차시 세안)의 '프레젠테이션 번호'와 슬라이드 번호가 같다
+  · 독서에서 시작: 차시마다 첫 슬라이드는 '읽기로 시작'(마놀린 기사, 교사가 고른 책 단락)
+    책 본문은 싣지 않는다. 서지 정보와 읽기 질문만 두고, 교사가 고른 짧은 단락은 이 기기에만 저장한다(저작권법 제28조·제37조)
+  · 수치는 웹앱 데이터(lunch-bank.js 메뉴 은행, 식탁 상담소 수업용 라벨·기록)와 school-meal-gg/VERIFICATION.md의 확인 값만 쓴다
+  · 조작: ←/→·스페이스·클릭·스와이프로 넘기기, N 발표자 노트, F 전체 화면, Home/End, 숫자+Enter로 이동
+  · prefers-reduced-motion이면 움직임 없이 내용을 바로 보인다
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>읽고, 따지고, 식탁을 바꿔요 · 수업 슬라이드</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="student-ui.css">
+<style>
+:root{
+  --ink:#1F2A37; --paper:#FFF8EE; --card:#fff; --line:#EADFCC; --muted:#5D6673;
+  --mint:#1F7A63; --mint-bg:#DDF5EA; --sky:#1C5DA6; --sky-bg:#E0EEFF; --coral:#A83A25; --coral-bg:#FFE3DB;
+  --lemon:#7A5B00; --lemon-bg:#FFF2C2; --lav:#5A3EAE; --lav-bg:#EDE6FF; --red:#C8382F; --orange:#B85C08;
+  --disp:"GmarketSans","Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --body:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#1b1f27;color:var(--ink);font-family:var(--body);overflow:hidden}
+#viewport{position:fixed;inset:0;display:grid;place-items:center}
+#stage{width:1280px;height:720px;position:relative;transform-origin:center center;background:var(--paper);border-radius:18px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.slide{position:absolute;inset:0;padding:56px 72px 64px;display:none;flex-direction:column;gap:18px}
+.slide.on{display:flex}
+.kick{font:700 18px var(--disp);letter-spacing:.04em;color:var(--mint)}
+h1,h2,h3{font-family:var(--disp);margin:0;line-height:1.2}
+h1{font-size:64px} h2{font-size:44px} h3{font-size:26px}
+p{margin:0;font-size:24px;line-height:1.55}
+.small{font-size:19px} .tiny{font-size:15px;color:var(--muted)} .muted{color:var(--muted)}
+.row{display:flex;gap:18px;align-items:stretch} .col{display:flex;flex-direction:column;gap:14px}
+.grow{flex:1} .center{align-items:center;justify-content:center;text-align:center}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:22px 26px}
+.pill{display:inline-block;font:700 16px var(--body);padding:5px 14px;border-radius:999px;background:var(--mint-bg);color:var(--mint)}
+.tag-sky{background:var(--sky-bg);color:var(--sky)} .tag-coral{background:var(--coral-bg);color:var(--coral)} .tag-lemon{background:var(--lemon-bg);color:var(--lemon)} .tag-lav{background:var(--lav-bg);color:var(--lav)}
+.src{position:absolute;left:72px;right:72px;bottom:22px;font-size:13px;color:var(--muted)}
+.btn{font:700 20px var(--body);padding:12px 22px;border-radius:14px;border:2px solid var(--mint);background:var(--mint);color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.ghost{background:#fff;color:var(--mint)}
+/* 진행 막대·차시 표시 */
+#bar{position:absolute;left:0;top:0;height:6px;background:var(--mint);transition:width .4s}
+#chap{position:absolute;right:22px;top:16px;font:700 14px var(--body);color:var(--muted)}
+#num{position:absolute;right:22px;bottom:14px;font:700 14px var(--body);color:var(--muted)}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:34vh;overflow:auto;background:#10141b;color:#e9eef5;font-size:17px;line-height:1.6;padding:16px 26px;display:none;z-index:9}
+#notes.on{display:block} #notes b{color:#7fdcb9}
+#help{position:fixed;left:14px;bottom:10px;font-size:12px;color:#9aa4b2;z-index:8}
+/* 움직임: 슬라이드에 들어올 때 .a 요소가 차례로 등장 */
+.a{opacity:0;transform:translateY(18px)}
+.slide.on .a{animation:rise .6s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--d,0) * 120ms)}
+@keyframes rise{to{opacity:1;transform:none}}
+.stamp{display:inline-grid;place-items:center;font:900 30px var(--disp);padding:10px 22px;border:5px solid currentColor;border-radius:14px;transform:rotate(-8deg) scale(2.4);opacity:0}
+.slide.on .stamp.go{animation:stamp .5s cubic-bezier(.2,1.4,.4,1) forwards;animation-delay:calc(var(--d,0) * 140ms)}
+@keyframes stamp{60%{opacity:1;transform:rotate(-8deg) scale(.9)}to{opacity:1;transform:rotate(-8deg) scale(1)}}
+.v-fact{color:#146B43}.v-exag{color:var(--orange)}.v-false{color:var(--red)}.v-hold{color:#4A5A7A}.v-op{color:var(--lav)}
+.barwrap{display:flex;align-items:center;gap:12px;font-size:20px}
+.barwrap .lab{width:190px;text-align:right;font-weight:700}
+.track{flex:1;height:34px;background:#F1E9DB;border-radius:10px;position:relative;overflow:hidden}
+.fill{height:100%;width:0;border-radius:10px;background:var(--mint)}
+.slide.on .fill{transition:width 1.2s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--d,0) * 150ms + 200ms);width:var(--w)}
+.val{width:120px;font:800 22px var(--disp)}
+.refline{position:absolute;top:-6px;bottom:-6px;width:3px;background:var(--red)}
+.big{font:900 120px var(--disp);color:var(--mint);line-height:1}
+.speech{position:relative;background:#fff;border:2px solid var(--line);border-radius:22px;padding:18px 22px;font-size:22px;line-height:1.55}
+.speech.ai{background:var(--sky-bg);border-color:#b9d3f3}
+.typing::after{content:"▍";animation:blink 1s steps(1) infinite} @keyframes blink{50%{opacity:0}}
+.term{perspective:900px;cursor:pointer;height:150px}
+.term .in{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.term.flip .in{transform:rotateY(180deg)}
+.term .f,.term .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;justify-content:center}
+.term .f{background:#fff;border:2px solid var(--line);font:800 25px var(--disp);text-align:center;align-items:center}
+.term .b{background:var(--mint-bg);transform:rotateY(180deg);font-size:17px;line-height:1.45}
+.grid{display:grid;gap:14px}
+.excerpt{min-height:150px;background:#fff;border:2px dashed #cdbf9f;border-radius:16px;padding:16px 18px;font-size:21px;line-height:1.65;outline:none;white-space:pre-wrap}
+.excerpt:empty::before{content:attr(data-ph);color:#9a8f7a;font-size:17px}
+.orbit{position:relative;width:420px;height:420px}
+.orbit .core{position:absolute;inset:140px;border-radius:50%;background:var(--paper);border:3px solid var(--mint);display:grid;place-items:center;text-align:center;font:800 22px var(--disp)}
+.orbit .sat{position:absolute;width:150px;height:150px;border-radius:50%;display:grid;place-items:center;text-align:center;font:800 19px var(--disp);padding:12px;color:#fff}
+.slide.on .orbit .ring{animation:spin 30s linear infinite} @keyframes spin{to{transform:rotate(360deg)}}
+.slide.on .orbit .sat .t{animation:spin 30s linear infinite reverse;display:block}
+.dots{position:relative;height:260px}
+.dots i{position:absolute;width:22px;height:22px;border-radius:50%;transition:all 2.2s cubic-bezier(.3,.9,.2,1)}
+.cell{border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a8,#f4c04e);border:3px solid #d9a12f;display:grid;place-items:center;font:800 15px var(--body);color:#7a5b00;transition:all 1.4s cubic-bezier(.2,1.2,.4,1)}
+.scale-beam{transition:transform 1.2s cubic-bezier(.2,1.2,.4,1);transform-origin:center}
+.chips button{font:700 18px var(--body);padding:10px 16px;border-radius:12px;border:2px solid var(--line);background:#fff;cursor:pointer;margin:4px}
+.chips button[aria-pressed="true"]{border-color:var(--mint);background:var(--mint-bg)}
+.map{position:relative;height:330px;background:linear-gradient(180deg,#e7f1fb,#dbeaf8);border-radius:22px;border:2px solid #c7dbef;overflow:hidden}
+.pin{position:absolute;transform:translate(-50%,-100%);text-align:center;font:800 17px var(--body)}
+.pin .dot{width:18px;height:18px;border-radius:50%;background:var(--coral);margin:0 auto 4px;box-shadow:0 0 0 6px rgba(168,58,37,.18)}
+.pin .bub{background:#fff;border:2px solid var(--line);border-radius:12px;padding:6px 10px;font-size:15px;font-weight:600;width:210px;text-align:left;line-height:1.4}
+.plane{position:absolute;font-size:34px;transition:left 1s ease,top 1s ease}
+@media (prefers-reduced-motion: reduce){
+  .a,.stamp{opacity:1!important;transform:none!important;animation:none!important}
+  .stamp{transform:rotate(-8deg)!important}
+  .slide.on .fill{transition:none}
+  .slide.on .orbit .ring,.slide.on .orbit .sat .t{animation:none}
+  .dots i,.cell,.scale-beam,.plane,.term .in{transition:none}
+}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage" role="region" aria-roledescription="프레젠테이션" aria-label="수업 슬라이드">
+<div id="bar"></div><div id="chap"></div><div id="num" aria-live="polite"></div>
+
+<!-- ───────────── 1 표지 ───────────── -->
+<section class="slide center" data-ch="시작" data-notes="<b>인사·목표 공유(1분)</b> 이번 단원은 '책과 기사에서 출발해 데이터로 따지고 내 식탁을 바꾸는' 4차시입니다. 세 역량(데이터 분석·세계시민·당나트륨 자기관리)을 미리 짚어 줍니다.">
+  <div class="kick a">통합과학2 · 과학과 미래 사회 × 영양·식생활</div>
+  <h1 class="a" style="--d:1;font-size:84px">읽고, 따지고,<br>식탁을 바꿔요</h1>
+  <p class="a muted" style="--d:2">책장에서 출발해 급식실까지, 4차시</p>
+  <div class="row a" style="--d:3;justify-content:center;margin-top:10px">
+    <span class="pill">📊 데이터 분석</span><span class="pill tag-sky">🌏 세계시민</span><span class="pill tag-coral">🧂 당·나트륨 자기관리</span></div>
+</section>
+
+<!-- ───────────── 2 단원의 길 ───────────── -->
+<section class="slide" data-ch="시작" data-notes="<b>단원 지도</b> 차시마다 '읽기 → 데이터 → 판단 → 실천' 순서입니다. 각 차시에서 쓰는 웹앱을 미리 보여 주세요. 결과 파일은 교사 대시보드로 모읍니다.">
+  <div class="kick a">이번 단원의 길</div>
+  <div class="row grow">
+    <div class="col grow" style="justify-content:center">
+      <div class="card a" style="--d:1"><b>1차시</b> 📰 마놀린 기사 읽기 → 「같은 점심, 다른 나라」 주장 검증 <span class="pill">데이터 분석</span></div>
+      <div class="card a" style="--d:2"><b>2차시</b> 📗 <span class="bk" data-k="geo">책</span> 단락 → 당·나트륨 정책, 나라 옮겨 보기 <span class="pill tag-sky">세계시민</span></div>
+      <div class="card a" style="--d:3"><b>3차시</b> 📘 <span class="bk" data-k="bio">책</span> 단락 → 데이터로 내 식탁의 당·나트륨 읽기 <span class="pill tag-coral">자기관리</span></div>
+      <div class="card a" style="--d:4"><b>4차시</b> 📙 <span class="bk" data-k="meal">책</span> 단락 → 당·나트륨을 줄인 세계 식량의 날 급식 <span class="pill tag-coral">자기관리</span> <span class="pill tag-sky">세계시민</span></div>
+    </div>
+    <div class="orbit a" style="--d:2" aria-hidden="true"><div class="ring" style="position:absolute;inset:0">
+      <div class="sat" style="left:135px;top:-10px;background:var(--mint)"><span class="t">📊<br>데이터<br>분석</span></div>
+      <div class="sat" style="left:-10px;top:250px;background:var(--sky)"><span class="t">🌏<br>세계<br>시민</span></div>
+      <div class="sat" style="left:280px;top:250px;background:var(--coral)"><span class="t">🧂<br>당·나트륨<br>자기관리</span></div></div>
+      <div class="core">읽기에서<br>시작</div></div>
+  </div>
+</section>
+
+<!-- ───────────── 1차시 ───────────── -->
+<section class="slide" data-ch="1차시" data-read="manolin" data-notes="<b>도입(5분) 읽기로 시작</b> 마놀린 48호 「소아비만의 위험성」 일부를 종이로 함께 읽습니다(구입본 또는 수업용 복제본). 읽는 동안 숫자에 동그라미, '~라고 합니다'에 밑줄. 앱의 '읽기 전' 칸에 생각을 적게 합니다.">
+  <div class="kick a">1차시 · 읽기로 시작</div>
+  <div class="row grow">
+    <div class="col grow">
+      <h2 class="a" style="--d:1">📰 오늘의 기사</h2>
+      <div class="card a" style="--d:2"><b style="font-size:24px">마놀린(MANOLIN) 48호 「소아비만의 위험성」</b><p class="small muted">청소년 교양지 · 2025. 5. 15. · ISSN 2982-9763 · 종이로 읽어요</p></div>
+      <div class="card a" style="--d:3"><b>읽으면서 표시하기</b><p class="small">⭕ 숫자 &nbsp; 〰️ '~라고 합니다' &nbsp; ❓ 믿기 어려운 곳</p></div>
+    </div>
+    <div class="col" style="width:480px">
+      <div class="excerpt a" style="--d:3" contenteditable="true" data-store="ex-manolin" data-ph="선생님이 함께 읽을 짧은 단락을 여기에 적어 주세요(쪽수 함께). 이 기기에만 저장돼요."></div>
+      <p class="tiny a" style="--d:4">본문은 싣지 않아요(저작권법 제28조 인용, 제37조 출처 표시).</p></div>
+  </div>
+</section>
+
+<section class="slide" data-ch="1차시" data-notes="<b>생각 열기 퀴즈</b> 손으로 고르게 한 뒤 '정답 보기'. 핵심은 숫자 자체보다 '2022년 기준·성인과 5~19세 합계'라는 조건입니다. 예상 반응: '1억?', '출처가 어디예요?' → 좋은 질문으로 칭찬.">
+  <div class="kick a">생각 열기 퀴즈</div>
+  <h2 class="a" style="--d:1">세계에서 비만이 있는 사람은 몇 명일까요?</h2>
+  <div class="row a chips" style="--d:2" id="q1"><button data-v="a">① 약 1억 명</button><button data-v="b">② 약 5억 명</button><button data-v="c">③ 10억 명 넘게</button></div>
+  <div class="row grow center">
+    <div class="col center"><div class="big"><span data-count="10" data-shown="0">?</span><span style="font-size:60px">억+</span></div>
+      <div id="q1ans" class="small muted">계산기는 넣어 두세요. 먼저 감으로!</div></div>
+    <div class="col" style="width:430px"><span class="stamp v-fact" id="q1stamp">2022년 기준</span>
+      <p class="small" style="margin-top:20px">성인 약 8억 7,800만 + 5~19세 약 1억 5,900만</p><p class="tiny">WHO는 2024년 11억 명으로 봐요.</p></div>
+  </div>
+  <div class="row"><button class="btn" data-act="reveal" data-q="q1">정답 보기</button></div>
+  <div class="src">NCD-RisC, Lancet 403(10431), 2024 · WHO 비만 팩트시트(2026. 10. 갱신)</div>
+</section>
+
+<section class="slide" data-ch="1차시" data-notes="<b>숫자 탐정</b> 같은 한국인데 8.4%와 37.2%가 모두 '맞는' 숫자인 이유를 묻습니다. 기준(BMI 30 대 25)과 대상(국제 비교 추정 대 국내 조사)이 다릅니다. 데이터 분석 역량의 출발점.">
+  <div class="kick a">📊 숫자 탐정 · 언제, 누구를, 어떤 기준으로?</div>
+  <h2 class="a" style="--d:1">한국의 성인 비만율, 8.4%일까 37.2%일까?</h2>
+  <div class="col grow" style="justify-content:center;gap:24px">
+    <div class="barwrap a" style="--d:2"><span class="lab">BMI 30 이상<br><span class="tiny">WHO 추정, 2024</span></span><div class="track"><div class="fill" style="--w:8.4%;--d:2;background:var(--sky)"></div></div><span class="val">8.4%</span></div>
+    <div class="barwrap a" style="--d:3"><span class="lab">BMI 25 이상<br><span class="tiny">국내 기준, 2023</span></span><div class="track"><div class="fill" style="--w:37.2%;--d:3;background:var(--coral)"></div></div><span class="val">37.2%</span></div>
+    <div class="card a" style="--d:5"><p>둘 다 맞아요. <b>기준(BMI 30 대 25)</b>과 <b>조사 방식</b>이 달라요. 숫자를 볼 때마다 물어봐요: <b>언제? 누구를? 어떤 기준으로?</b></p></div>
+  </div>
+  <div class="src">WHO 세계보건관측소 NCD_BMI_30A(2024) · 국가지표체계 비만 유병률(표준화, 2023)</div>
+</section>
+
+<section class="slide" data-ch="1차시" data-notes="<b>판정 도장 다섯 개</b> 도장이 쾅! 찍히면 학생과 함께 정의를 읽습니다. 예시 '우리 반 절반이 아침을 거른대'는 출처가 없으니 판단 보류. 의견(가치 주장)은 참·거짓이 아니라 동의와 이유로 다룹니다.">
+  <div class="kick a">판정 도장 다섯 개</div>
+  <div class="grid grow" style="grid-template-columns:repeat(5,1fr);align-items:start">
+    <div class="col center a" style="--d:1"><span class="stamp go v-fact" style="--d:2">사실</span><p class="small">믿을 만한 출처나 자료로 확인된다</p></div>
+    <div class="col center a" style="--d:2"><span class="stamp go v-exag" style="--d:4">과장</span><p class="small">핵심은 맞지만 정도·범위를 부풀렸다</p></div>
+    <div class="col center a" style="--d:3"><span class="stamp go v-false" style="--d:6">거짓</span><p class="small">믿을 만한 근거와 어긋난다</p></div>
+    <div class="col center a" style="--d:4"><span class="stamp go v-hold" style="--d:8">판단 보류</span><p class="small">지금 정보로는 확인할 수 없다</p></div>
+    <div class="col center a" style="--d:5"><span class="stamp go v-op" style="--d:10">의견</span><p class="small">가치·선호를 밝힌 말. 동의와 이유로</p></div>
+  </div>
+  <div class="speech a" style="--d:9">🗣 "우리 반 절반이 아침을 거른대!" → <span class="stamp go v-hold" style="--d:13;font-size:22px;padding:4px 12px;border-width:3px">판단 보류</span> 누가, 언제, 몇 명을 조사했는지 없어요.</div>
+</section>
+
+<section class="slide" data-ch="1차시" data-notes="<b>근거 수준 사다리</b> 위로 갈수록 믿을 만하지만, 아래라고 틀린 것은 아닙니다. 대신 말을 조심해서 해야 합니다('~라는 예비 결과가 있다'). 예상 오개념: '연구에 나왔으니 사실' → 동료 검토 전·참가자 수를 확인.">
+  <div class="kick a">근거 수준 사다리</div>
+  <div class="row grow">
+    <div class="col grow" style="justify-content:center;gap:10px">
+      <div class="card a" style="--d:1;margin-left:0">🥇 체계적 문헌고찰·메타분석 <span class="tiny">여러 연구를 모아 다시 분석</span></div>
+      <div class="card a" style="--d:2;margin-left:30px">🎲 무작위 대조 실험 <span class="tiny">무작위로 나눠 비교</span></div>
+      <div class="card a" style="--d:3;margin-left:60px">🔭 관찰 연구 <span class="tiny">있는 그대로 관찰(인과는 조심)</span></div>
+      <div class="card a" style="--d:4;margin-left:90px">🏛 기관 통계·보고서</div>
+      <div class="card a" style="--d:5;margin-left:120px">📝 동료 검토 전 연구 <span class="tiny">아직 다른 전문가가 검토 안 함</span></div>
+      <div class="card a" style="--d:6;margin-left:150px">📺 보도·다큐멘터리</div>
+    </div>
+    <div class="col center" style="width:360px"><span class="stamp go v-exag" style="--d:8;font-size:24px">아래라고 거짓은 아님!</span>
+      <p class="small a" style="--d:9;margin-top:24px">대신 이렇게 말해요<br><b>"~라는 예비 결과가 있다"</b></p></div>
+  </div>
+</section>
+
+<section class="slide" data-ch="1차시" data-notes="<b>용어 카드와 활동(30분)</b> 카드를 눌러 뒤집으며 용어를 확인한 뒤 앱으로 갑니다. 「같은 점심, 다른 나라」 밑줄 → 질문 → 근거 카드 → 주장 10개 판정(처음 판정 잠금 → 참고 판정 → 바뀐 생각). 정리(8분): 출구 카드.">
+  <div class="kick a">오늘의 용어 · 카드를 눌러 뒤집어요</div>
+  <div class="grid a" style="--d:1;grid-template-columns:repeat(5,1fr)" data-terms="1"></div>
+  <div class="row a" style="--d:3;align-items:center">
+    <a class="btn" href="read-and-eat.html" target="_blank" rel="noopener">📚 책장 옆 식탁 열기</a>
+    <p class="small">「같은 점심, 다른 나라」 → 밑줄 → 질문 → 근거 카드 → 주장 10개 판정</p></div>
+  <div class="card a" style="--d:4"><b>🎟 출구 카드</b> <span class="small">참고 판정을 보고 바뀐 생각 한 줄: "나는 ○번을 ○○로 판정했는데, ○○ 때문에 ○○로 생각이 바뀌었다."</span></div>
+</section>
+
+<!-- ───────────── 2차시 ───────────── -->
+<section class="slide" data-ch="2차시" data-read="geo" data-notes="<b>도입(5분) 읽기로 시작</b> 책 단락을 함께 읽고 '이 음식이 왜 그 땅에서 생겼을까?'를 묻습니다. 음식은 기후·지형·무역·역사가 만든 결과라는 점이 오늘 '나라 옮겨 보기'의 바탕입니다.">
+  <div class="kick a">2차시 · 읽기로 시작</div>
+  <div class="row grow">
+    <div class="col grow"><h2 class="a" style="--d:1">📗 <span class="bk" data-k="geo" data-f="title">책</span></h2>
+      <div class="card a" style="--d:2"><p class="small bkmeta" data-k="geo"></p></div>
+      <div class="card a" style="--d:3"><b>읽기 질문</b><p class="small bkq" data-k="geo"></p></div></div>
+    <div class="col" style="width:480px"><div class="excerpt a" style="--d:3" contenteditable="true" data-store="ex-geo" data-ph="선생님이 고른 단락을 적어 주세요(쪽수 함께). 이 기기에만 저장돼요."></div>
+      <p class="tiny a" style="--d:4">본문은 싣지 않아요(저작권법 제28조·제37조).</p></div>
+  </div>
+</section>
+
+<section class="slide" data-ch="2차시" data-notes="<b>개념: 에너지 저장(통합과학1 [10통과1-03-05])</b> 저울을 기울여 먹은 에너지가 많을 때 남는 에너지가 효소가 필요한 화학 반응(물질대사)으로 중성지방이 되어 지방세포에 저장됨을 보입니다. 성인은 주로 세포 '크기'가 변합니다(Spalding 2008). 감량하면 쓰는 에너지도 줄어듭니다(대사 적응).">
+  <div class="kick a">몸속 에너지 저울</div>
+  <div class="row grow">
+    <div class="col center grow">
+      <svg viewBox="0 0 420 260" width="460" class="a" style="--d:1" aria-label="에너지 저울">
+        <polygon points="200,250 220,250 210,120" fill="#c9b99a"/>
+        <g class="scale-beam" id="beam"><rect x="40" y="112" width="340" height="10" rx="5" fill="#8d7b5a"/>
+          <g transform="translate(70,122)"><line x1="0" y1="0" x2="0" y2="40" stroke="#8d7b5a" stroke-width="3"/><rect x="-55" y="40" width="110" height="46" rx="12" fill="#FFE3DB"/><text x="0" y="70" text-anchor="middle" font-size="18" font-weight="700" fill="#A83A25">먹은 에너지</text></g>
+          <g transform="translate(350,122)"><line x1="0" y1="0" x2="0" y2="40" stroke="#8d7b5a" stroke-width="3"/><rect x="-55" y="40" width="110" height="46" rx="12" fill="#E0EEFF"/><text x="0" y="70" text-anchor="middle" font-size="18" font-weight="700" fill="#1C5DA6">쓴 에너지</text></g></g></svg>
+      <div class="row chips"><button data-act="tilt" data-v="-10">🍩 더 먹기</button><button data-act="tilt" data-v="0">⚖ 균형</button><button data-act="tilt" data-v="10">🏃 더 쓰기</button></div>
+    </div>
+    <div class="col" style="width:440px;justify-content:center">
+      <div class="card a" style="--d:2"><b>남는 에너지 →</b> 물질대사(효소가 필요한 화학 반응) → <b>중성지방</b> → 지방세포에 저장</div>
+      <div class="row center a" style="--d:3;gap:26px;height:150px"><div class="cell" id="fc1" style="width:56px;height:56px">세포</div><div class="cell" id="fc2" style="width:56px;height:56px">세포</div><div class="cell" id="fc3" style="width:56px;height:56px">세포</div></div>
+      <p class="small a" style="--d:4">어른은 지방세포 <b>수</b>보다 <b>크기</b>가 주로 변해요. 살을 빼면 몸이 쓰는 에너지도 줄어요.</p></div>
+  </div>
+  <div class="src">Spalding 외, Nature 453, 2008 · Fothergill 외, Obesity 24(8), 2016</div>
+</section>
+
+<section class="slide" data-ch="2차시" data-notes="<b>절약 유전자 가설(통합과학2 [10통과2-01-02])</b> 자연선택으로 설명해 보게 한 뒤, 이것이 '사실'이 아니라 논쟁 중인 가설임을 보여 줍니다. 가설과 사실을 구분하는 연습입니다.">
+  <div class="kick a">진화로 비만을 설명할 수 있을까?</div>
+  <div class="row grow">
+    <div class="card col grow a" style="--d:1;background:var(--lemon-bg)"><h3>💡 가설</h3><p>먹을 것이 부족하던 시절, 에너지를 잘 저장하는 사람이 살아남아 그 유전자가 자연선택되었다.</p><p class="tiny">Neel, 1962 '절약 유전자'</p></div>
+    <div class="col center" style="width:120px"><span class="stamp go v-hold" style="--d:3;font-size:22px">논쟁 중</span></div>
+    <div class="card col grow a" style="--d:2;background:var(--sky-bg)"><h3>🔍 반론</h3><p>그렇다면 왜 모두가 비만이 아닐까? 이 가설로 설명되지 않는 점이 많다.</p><p class="tiny">Speakman, 2008 "매력적이지만 결함 있는 생각"</p></div>
+  </div>
+  <p class="a" style="--d:4">✋ 가설은 <b>사실이 아니라 검증할 설명</b>이에요. 글에서 '인정받는 사실'이라고 하면?</p>
+</section>
+
+<section class="slide" data-ch="2차시" data-notes="<b>당·나트륨 정책 세계 여행</b> 핀을 하나씩 눌러 비행기를 보냅니다. 각 정책의 '효과'는 대상이 좁거나 관찰 연구라는 점을 함께 읽습니다(데이터 분석 + 세계시민).">
+  <div class="kick a">🌏 당·나트륨 정책 세계 여행 · 핀을 눌러요</div>
+  <div class="map a" style="--d:1" id="map">
+    <div class="plane" id="plane" style="left:640px;top:150px">✈️</div>
+    <div class="pin" style="left:330px;top:250px" data-act="fly" data-x="330" data-y="230"><div class="dot"></div>칠레<div class="bub" hidden>2016~ 당·포화지방·나트륨·열량 높은 식품에 검은 경고 표시, 학교 판매 금지. '높음' 음료 구매 23.7%↓(관찰 연구)</div></div>
+    <div class="pin" style="left:230px;top:140px" data-act="fly" data-x="230" data-y="120"><div class="dot"></div>멕시코<div class="bub" hidden>2014~ 가당 음료 1L당 1페소. 첫해 구매 평균 6%↓(12월엔 12%↓). 비만과의 관계는 여학생에게서만 작게</div></div>
+    <div class="pin" style="left:560px;top:90px" data-act="fly" data-x="560" data-y="70"><div class="dot"></div>영국<div class="bub" hidden>2018~ 가당 음료 부담금. 10~11세 여학생 비만율 상대 약 8%↓, 남학생·4~5세는 변화 없음</div></div>
+    <div class="pin" style="left:930px;top:120px" data-act="fly" data-x="930" data-y="100"><div class="dot"></div>일본<div class="bub" hidden>급식을 식육(食育)의 장으로, 식육기본법 2005. 그래도 11세 남학생 비만 경향 13.24%(2025)</div></div>
+    <div class="pin" style="left:1050px;top:260px" data-act="fly" data-x="1050" data-y="240"><div class="dot"></div>태평양 섬나라<div class="bub" hidden>통가 73.8%, 나우루 71.4%(성인, BMI 30, 2024). 수입 가공식품과 무역 구조가 큰 요인</div></div>
+  </div>
+  <p class="small a" style="--d:2">질문: 효과가 '모두에게', '크게' 있었나요? 누구에게, 얼마나였나요?</p>
+  <div class="src">Taillie 외, PLoS Med 2020 · Colchero 외, BMJ 2016 · Gracner 외, JAMA Pediatr 2022 · Rogers 외, PLoS Med 2023 · 일본 문부과학성 학교보건통계 · WHO GHO</div>
+</section>
+
+<section class="slide" data-ch="2차시" data-notes="<b>식습관 탓만일까?</b> 막대가 차오르면 묻습니다: '섬나라 사람들의 식습관 문제일 뿐일까?' 무역·원조·수입 가공식품(Snowdon & Thow 2013)이 먹거리 환경을 바꿨습니다. 개인 탓으로 돌리면 낙인이 됩니다.">
+  <div class="kick a">성인 비만(BMI 30 이상, 2024 추정)</div>
+  <div class="col grow" style="justify-content:center;gap:20px">
+    <div class="barwrap a" style="--d:1"><span class="lab">통가</span><div class="track"><div class="fill" style="--w:73.8%;--d:1;background:var(--coral)"></div></div><span class="val">73.8%</span></div>
+    <div class="barwrap a" style="--d:2"><span class="lab">나우루</span><div class="track"><div class="fill" style="--w:71.4%;--d:2;background:var(--coral)"></div></div><span class="val">71.4%</span></div>
+    <div class="barwrap a" style="--d:3"><span class="lab">사모아</span><div class="track"><div class="fill" style="--w:64.3%;--d:3;background:var(--coral)"></div></div><span class="val">64.3%</span></div>
+    <div class="barwrap a" style="--d:4"><span class="lab">한국</span><div class="track"><div class="fill" style="--w:8.4%;--d:4;background:var(--sky)"></div></div><span class="val">8.4%</span></div>
+  </div>
+  <div class="row a" style="--d:6"><div class="speech grow">🤔 "그 나라 사람들의 식습관 문제일 뿐이야." <span class="stamp go v-exag" style="--d:10;font-size:20px;padding:4px 12px;border-width:3px">과장</span> 무역·원조·수입 가공식품이 먹거리 환경을 바꿨어요.</div></div>
+  <div class="src">WHO 세계보건관측소(NCD-RisC 추정) · Snowdon & Thow, Obesity Reviews 14(S2), 2013</div>
+</section>
+
+<section class="slide" data-ch="2차시" data-notes="<b>한국으로 옮겨 보기</b> 학생 비만군 29.7%(2025 학생 건강검사, 보도로 확인), 학교급식법 시행규칙의 단순당류 조항, 가당 음료 부담금은 아직 없음(발의 보도만). 수업 시점에 부담금 논의를 다시 확인하세요.">
+  <div class="kick a">🇰🇷 우리나라는?</div>
+  <div class="row grow">
+    <div class="col center" style="width:420px"><div class="big" style="font-size:110px"><span data-count="29.7" data-dec="1">0</span>%</div><p class="small">학생 '비만군'(과체중+비만), 2025</p><p class="tiny">초 29.7 · 중 28.2 · 고 31.0%</p></div>
+    <div class="col grow" style="justify-content:center">
+      <div class="card a" style="--d:2">⚖ 학교급식법 시행규칙 제5조②3호<br><b>"염분·유지류·단순당류 또는 식품첨가물 등을 과다하게 사용하지 않을 것"</b></div>
+      <div class="card a" style="--d:3">🥤 가당 음료 건강부담금 <span class="stamp go v-hold" style="--d:6;font-size:20px;padding:3px 10px;border-width:3px">아직 없음</span><p class="tiny">법안 발의 보도만 있음(2026. 11. 기준)</p></div>
+    </div>
+  </div>
+  <div class="src">교육부 2025 학생 건강검사 표본통계(보도 경유) · 법제처 학교급식법 시행규칙(현행) · 국민건강증진법</div>
+</section>
+
+<section class="slide" data-ch="2차시" data-notes="<b>활동(30분): 나라 옮겨 보기 보고서</b> 다섯 칸이 세계시민교육 세 영역과 어떻게 이어지는지 보여 준 뒤 앱으로 갑니다. 나라 카드 2곳 이상 + 한국 카드 1장 이상 인용.">
+  <div class="kick a">나라 옮겨 보기 보고서 = 세계시민의 세 걸음</div>
+  <div class="row grow">
+    <div class="col grow" style="justify-content:center;gap:10px">
+      <div class="card a" style="--d:1">① 비교할 정책과 나라 두 곳</div>
+      <div class="card a" style="--d:2;border-color:var(--sky)">② 같은 점과 다른 점(환경·제도·문화·소득) <span class="pill tag-sky">인지</span></div>
+      <div class="card a" style="--d:3;border-color:var(--sky)">③ 우리 학교·지역으로 옮긴다면 <span class="pill tag-sky">인지</span></div>
+      <div class="card a" style="--d:4;border-color:var(--lav)">④ 영향을 받는 사람의 입장(형평·낙인) <span class="pill tag-lav">사회정서</span></div>
+      <div class="card a" style="--d:5;border-color:var(--coral)">⑤ 내가 할 수 있는 일(개인·학교·지역) <span class="pill tag-coral">행동</span></div>
+    </div>
+    <div class="col center" style="width:330px"><p class="small a" style="--d:6">UNESCO 세계시민교육<br><b>인지 · 사회정서 · 행동</b></p>
+      <a class="btn a" style="--d:7;margin-top:18px" href="read-and-eat.html" target="_blank" rel="noopener">📚 책장 옆 식탁 열기</a></div>
+  </div>
+  <div class="src">UNESCO(2015) Global Citizenship Education: Topics and Learning Objectives, p.15</div>
+</section>
+
+<section class="slide" data-ch="2차시" data-notes="<b>정리(7분): 말 바꾸기와 용어</b> 왼쪽 말을 누르면 낙인 없는 말로 바뀝니다. 동료 비평 기준: 근거가 주장을 받치는가, 근거 수준은 충분한가, 누군가를 탓하지 않는가.">
+  <div class="kick a">낙인 없는 말로 바꾸기 · 오늘의 용어</div>
+  <div class="row a" style="--d:1">
+    <button class="speech grow swap" data-to="비만이 있는 사람" style="cursor:pointer;text-align:left">❌ "비만인"</button>
+    <button class="speech grow swap" data-to="먹거리 환경과 습관이 함께 작용한다" style="cursor:pointer;text-align:left">❌ "의지가 약해서 그래"</button>
+    <button class="speech grow swap" data-to="수입 식품 의존 같은 구조도 봐야 한다" style="cursor:pointer;text-align:left">❌ "그 나라 사람들은 원래…"</button></div>
+  <div class="grid a" style="--d:2;grid-template-columns:repeat(5,1fr)" data-terms="2"></div>
+</section>
+
+<!-- ───────────── 3차시 ───────────── -->
+<section class="slide" data-ch="3차시" data-read="bio" data-notes="<b>도입(5분) 읽기로 시작</b> 책 단락을 읽고 '단맛·짠맛을 왜 좋아할까?'를 생각해 봅니다. 취향(마놀린 53호 「인공지능과 사회: 취향」)도 함께 꺼내 AI 알림 판정으로 잇습니다.">
+  <div class="kick a">3차시 · 읽기로 시작</div>
+  <div class="row grow">
+    <div class="col grow"><h2 class="a" style="--d:1">📘 <span class="bk" data-k="bio" data-f="title">책</span></h2>
+      <div class="card a" style="--d:2"><p class="small bkmeta" data-k="bio"></p></div>
+      <div class="card a" style="--d:3"><b>읽기 질문</b><p class="small bkq" data-k="bio"></p></div></div>
+    <div class="col" style="width:480px"><div class="excerpt a" style="--d:3" contenteditable="true" data-store="ex-bio" data-ph="선생님이 고른 단락을 적어 주세요(쪽수 함께). 이 기기에만 저장돼요."></div>
+      <p class="tiny a" style="--d:4">함께 읽기(선택): 마놀린 53호 「인공지능과 사회: 취향」(2025. 7. 24.)</p></div>
+  </div>
+</section>
+
+<section class="slide" data-ch="3차시" data-notes="<b>% 기준치 계산</b> 식: 함량 ÷ 1일 영양성분 기준치 × 100. 앱 「식탁 상담소」의 수업용 가상 라벨 값입니다. 에너지음료 1캔 당류 38 g = 38%, 컵라면 나트륨 1,700 mg = 85%. 예상 반응: '단맛이 약하면 당도 적다' → 라벨로 확인.">
+  <div class="kick a">📊 영양표시로 계산하기 · % 기준치</div>
+  <div class="card a" style="--d:1;text-align:center"><p style="font-size:30px"><b>% 기준치</b> = 함량 ÷ 1일 영양성분 기준치 × 100</p><p class="small muted">당류 기준치 100 g · 나트륨 기준치 2,000 mg</p></div>
+  <div class="row grow">
+    <div class="card col center grow a" style="--d:2"><div style="font-size:46px">🥤</div><b>에너지음료 1캔</b><p>당류 38 g ÷ 100 g × 100 =</p><div class="big" style="font-size:90px;color:var(--coral)"><span data-count="38">0</span>%</div></div>
+    <div class="card col center grow a" style="--d:3"><div style="font-size:46px">🍜</div><b>컵라면(큰컵) 1개</b><p>나트륨 1,700 mg ÷ 2,000 mg × 100 =</p><div class="big" style="font-size:90px;color:var(--coral)"><span data-count="85">0</span>%</div></div>
+  </div>
+  <div class="src">식품 등의 표시·광고에 관한 법률 시행규칙 [별표 5] · 라벨 값: 식탁 상담소 수업용 가상 라벨</div>
+</section>
+
+<section class="slide" data-ch="3차시" data-notes="<b>민재의 7일 나트륨</b> 앱 「식탁 상담소」 민재(가상 인물)의 기록. 빨간 선은 2,300 mg(만성질환위험감소섭취량, 2025 한국인 영양소 섭취기준). 편의점 저녁인 날과 집 저녁인 날을 비교하게 합니다.">
+  <div class="kick a">📈 민재의 7일 나트륨(가상 인물 기록)</div>
+  <div class="row grow" style="align-items:flex-end;gap:16px;padding:10px 20px 0;position:relative" id="naChart"></div>
+  <p class="small a" style="--d:8">빨간 선: 하루 2,300 mg(만성질환위험감소섭취량). 편의점 저녁과 집 저녁, 무엇이 다를까요?</p>
+  <div class="src">값: 식탁 상담소 민재 7일 기록(수업용 가상 자료) · 기준: 2025 한국인 영양소 섭취기준</div>
+</section>
+
+<section class="slide" data-ch="3차시" data-notes="<b>상관과 인과</b> 준서(가상)의 카페인과 수면. 점들이 오른쪽 아래로 내려가면 '함께 변한다(상관)'. 그렇다고 카페인만 원인일까? 시험 기간·학원 시간 같은 다른 변인을 묻습니다.">
+  <div class="kick a">함께 변하면 원인일까? · 상관과 인과</div>
+  <div class="row grow">
+    <svg viewBox="0 0 560 360" width="560" class="a" style="--d:1" id="scatter" aria-label="카페인과 수면 산점도"></svg>
+    <div class="col" style="width:470px;justify-content:center">
+      <div class="card a" style="--d:3">☕ 카페인이 많은 날 잠이 짧다 → <b>상관</b></div>
+      <div class="card a" style="--d:4">❓ 그럼 카페인만이 원인? <b>다른 변인</b>은 없을까? (시험 기간, 학원 끝나는 시간)</div>
+      <span class="stamp go v-hold a" style="--d:7;font-size:22px">인과는 판단 보류</span></div>
+  </div>
+  <div class="src">값: 식탁 상담소 준서 7일 기록(수업용 가상 자료)</div>
+</section>
+
+<section class="slide" data-ch="3차시" data-notes="<b>AI 알림을 데이터로 검증</b> 말풍선이 다 써지면 메뉴 은행(식약처 표준데이터) 값으로 확인합니다. 흰죽은 단백질이 적고, 계란찜은 알레르기 1번이며 나트륨이 높습니다. 앱의 AI 알림 판정(수용·검증·보완 후 사용·거부)으로 이어집니다.">
+  <div class="kick a">🤖 AI 알림, 데이터로 확인하기</div>
+  <div class="row grow">
+    <div class="col grow"><div class="speech">🙋 "배탈 났는데 오늘 급식 뭐 먹지?"</div>
+      <div class="speech ai"><span id="aiType" data-text="흰죽은 단백질이 풍부해 회복에 좋고, 계란찜은 순해서 누구나 안심하고 먹을 수 있어요."></span></div></div>
+    <div class="col" style="width:470px" id="aiCheck"></div>
+  </div>
+  <div class="src">메뉴 영양값: 식약처 전국통합식품영양성분정보 표준데이터(앱 메뉴 은행 lunch-bank.js) · AI 답은 수업용 예시</div>
+</section>
+
+<section class="slide" data-ch="3차시" data-notes="<b>맡길 판단, 내가 정할 판단</b> 카드를 눌러 왼쪽/오른쪽으로 보냅니다. 정답보다 이유가 중요합니다. 건강 정보는 민감정보(개인정보 보호법 제23조) — 실제 AI에 알레르기·질병을 입력하지 않도록 지도합니다.">
+  <div class="kick a">AI에게 맡길까, 내가 정할까? · 카드를 눌러 옮겨요</div>
+  <div class="row grow">
+    <div class="card col grow" style="background:var(--sky-bg)"><h3>🤖 맡겨 볼 판단</h3><div class="col" id="toAI"></div></div>
+    <div class="col center" style="width:300px" id="pool"></div>
+    <div class="card col grow" style="background:var(--mint-bg)"><h3>🙋 내가 정할 판단</h3><div class="col" id="toMe"></div></div>
+  </div>
+  <p class="tiny a" style="--d:2">🔒 알레르기·질병 같은 건강 정보는 법이 정한 <b>민감정보</b>예요(개인정보 보호법 제23조). 실제 AI에 넣지 않아요.</p>
+</section>
+
+<section class="slide" data-ch="3차시" data-notes="<b>활동(30분)과 정리</b> 식탁 상담소에서 준서(첨가당) 또는 민재(나트륨)를 골라 6단계를 진행합니다. 정리: 6단계 '나에게 옮기기'에서 실행 의도 한 줄. 계획은 평가하지 않습니다.">
+  <div class="kick a">오늘의 용어 · 실행 의도</div>
+  <div class="grid a" style="--d:1;grid-template-columns:repeat(5,1fr)" data-terms="3"></div>
+  <div class="row a" style="--d:2;align-items:center"><a class="btn" href="nutrition-clinic.html" target="_blank" rel="noopener">🩺 식탁 상담소 열기</a>
+    <p class="small">준서(첨가당) 또는 민재(나트륨) → 문제 발견 → 자료 해석 → 식단 재설계 → AI 알림 판정 → 논증 → 나에게 옮기기</p></div>
+  <div class="speech a" style="--d:3">✍ <b>만약</b> 학원 끝나고 편의점에 가면, <b>그러면</b> 음료는 물이나 흰 우유를 고르겠다.</div>
+</section>
+
+<!-- ───────────── 4차시 ───────────── -->
+<section class="slide" data-ch="4차시" data-read="meal" data-notes="<b>도입(5분) 읽기로 시작</b> 급식 속 과학 단락을 읽고, 급식 한 끼에 어떤 기준과 사람들의 사정이 숨어 있는지 묻습니다.">
+  <div class="kick a">4차시 · 읽기로 시작</div>
+  <div class="row grow">
+    <div class="col grow"><h2 class="a" style="--d:1">📙 <span class="bk" data-k="meal" data-f="title">책</span></h2>
+      <div class="card a" style="--d:2"><p class="small bkmeta" data-k="meal"></p></div>
+      <div class="card a" style="--d:3"><b>읽기 질문</b><p class="small bkq" data-k="meal"></p></div>
+      <div class="card a bkextra" style="--d:4" hidden><p class="small bkmeta" data-k="extra"></p></div></div>
+    <div class="col" style="width:480px"><div class="excerpt a" style="--d:3" contenteditable="true" data-store="ex-meal" data-ph="선생님이 고른 단락을 적어 주세요(쪽수 함께). 이 기기에만 저장돼요."></div>
+      <p class="tiny a" style="--d:4">본문은 싣지 않아요(저작권법 제28조·제37조).</p></div>
+  </div>
+</section>
+
+<section class="slide" data-ch="4차시" data-notes="<b>미션 안내</b> 10월 16일 세계 식량의 날(FAO 창설일). 급식실의 1년 10월을 열고, 세계 음식을 하나 이상 넣으면서 나트륨 참고값(하루 2,300 mg의 3분의 1, 약 767 mg)과 '꼭' 조건(알레르기·식사 원칙)을 지킵니다.">
+  <div class="kick a">🌏 오늘의 미션</div>
+  <h2 class="a" style="--d:1">세계 식량의 날, 당·나트륨을 줄인 급식 한 끼</h2>
+  <div class="row grow">
+    <div class="card col center grow a" style="--d:2"><div style="font-size:44px">📅</div><b>10월 16일</b><p class="small">세계 식량의 날(FAO 창설일)</p></div>
+    <div class="card col center grow a" style="--d:3"><div style="font-size:44px">🧂</div><b>나트륨 참고값</b><div class="big" style="font-size:70px"><span data-count="767">0</span></div><p class="tiny">mg · 하루 2,300 mg의 3분의 1(별표 3에는 기준 없음)</p></div>
+    <div class="card col center grow a" style="--d:4"><div style="font-size:44px">🛡</div><b>'꼭' 조건</b><p class="small">알레르기 · 식사 원칙<br>대체식 확인</p></div>
+  </div>
+  <div class="row a" style="--d:5"><a class="btn" href="school-lunch-year.html" target="_blank" rel="noopener">🍱 급식실의 1년 열기</a></div>
+</section>
+
+<section class="slide" data-ch="4차시" data-notes="<b>국 나트륨 저울(데이터)</b> 국을 눌러 보세요. 값은 앱 메뉴 은행(식약처 표준데이터, 중고등 1인분)입니다. 국 하나로 참고값을 넘기는 메뉴도 있습니다. 무엇을 바꾸고 무엇을 포기할지 데이터로 말하게 합니다.">
+  <div class="kick a">📊 국 하나의 나트륨 · 눌러서 비교해요</div>
+  <div class="row a chips" style="--d:1;flex-wrap:wrap" id="soups"></div>
+  <div class="col grow" style="justify-content:center;gap:14px">
+    <div class="barwrap"><span class="lab" id="soupName">국을 골라요</span><div class="track" style="height:46px"><div class="fill" id="soupBar" style="--w:0%;background:var(--coral)"></div><div class="refline" style="left:calc(767 / 2100 * 100%)"></div></div><span class="val" id="soupVal">–</span></div>
+    <p class="small muted" style="padding-left:202px">빨간 선: 한 끼 참고값 767 mg · 막대 끝: 2,100 mg</p>
+    <div class="speech" id="soupSay">🤔 국을 빼면 나트륨은 줄지만, 학생 반응은? 무엇을 포기할지 근거로 말해요.</div>
+  </div>
+  <div class="src">식약처 전국통합식품영양성분정보 표준데이터(앱 메뉴 은행 lunch-bank.js, 중고등학교급식 1인분)</div>
+</section>
+
+<section class="slide" data-ch="4차시" data-notes="<b>학급 약속(12분)</b> 교사 대시보드로 반 결과(나트륨, '꼭' 조건)를 함께 보고, 실행 의도 형식으로 학급 약속을 정합니다. 약속은 평가하지 않습니다.">
+  <div class="kick a">우리 반 당·나트륨 약속 · 만약 ~하면 ~하겠다</div>
+  <div class="grid grow" style="grid-template-columns:repeat(3,1fr)">
+    <div class="speech a" style="--d:1">🍲 <b>만약</b> 급식에 국이 나오면, 건더기 위주로 먹겠다.</div>
+    <div class="speech a" style="--d:2">🏪 <b>만약</b> 매점에 가면, 음료는 물을 고르겠다.</div>
+    <div class="speech a" style="--d:3">🍜 <b>만약</b> 라면을 먹으면, 국물은 반만 먹겠다.</div>
+    <div class="excerpt a" style="--d:4;grid-column:span 3;min-height:120px" contenteditable="true" data-store="ex-promise" data-ph="우리 반 약속을 여기에 적어요(이 기기에만 저장)."></div>
+  </div>
+  <div class="row a" style="--d:5"><a class="btn ghost" href="../teacher.html" target="_blank" rel="noopener">📊 교사 대시보드</a></div>
+</section>
+
+<section class="slide" data-ch="4차시" data-notes="<b>단원 성찰(8분)</b> 세 역량 가운데 가장 자란 것과 그 증거(내 산출물 한 줄)를 쓰게 합니다. 읽기 전 생각과 지금 생각의 차이를 묻고 마칩니다.">
+  <div class="kick a">단원 성찰 · 나는 무엇이 자랐나?</div>
+  <div class="row grow">
+    <div class="card col grow a" style="--d:1;border-color:var(--mint)"><h3>📊 데이터 분석</h3><p class="small">숫자의 기준을 묻고, 그래프에서 상관과 인과를 구분했나요?</p><p class="tiny">증거: 판정 근거, % 계산, 7일 기록 해석</p></div>
+    <div class="card col grow a" style="--d:2;border-color:var(--sky)"><h3>🌏 세계시민</h3><p class="small">다른 나라의 사정을 이해하고, 누구도 탓하지 않는 제안을 했나요?</p><p class="tiny">증거: 나라 옮겨 보기 보고서</p></div>
+    <div class="card col grow a" style="--d:3;border-color:var(--coral)"><h3>🧂 자기관리</h3><p class="small">내 식탁의 당·나트륨을 데이터로 보고, 작은 실천을 정했나요?</p><p class="tiny">증거: 실행 의도, 급식 설계</p></div>
+  </div>
+  <h2 class="a center" style="--d:5;text-align:center">다음 식판은 여러분이 설계해요 🍱</h2>
+</section>
+
+</div></div>
+<div id="notes" aria-live="polite"></div>
+<div id="help">←/→ 넘기기 · N 노트 · F 전체 화면</div>
+
+<script src="lunch-bank.js"></script>
+<script>
+"use strict";
+/* 책 서지(교보문고 등 확인 후 채움). 본문은 싣지 않는다 */
+const BOOKS = {
+  geo: { title: "지리 레시피", meta: "강재호 · 황금비율 · 2015 · ISBN 9791185202013 · 1장 '양념' 중 소금, 설탕(사탕수수와 사탕무, 노예와 설탕)", q: "설탕과 소금은 어느 땅에서, 누구의 노동으로 우리 식탁에 왔을까요?" },
+  bio: { title: "알고 먹으면 더 맛있는 요리 생물학", meta: "오구라 아키히코 · 송수진 옮김 · 계단 · 2017 · ISBN 9788998243074 · 1강 '맛' 중 '단맛을 더 잘 느끼는 사람', 깊이 읽기 '미맹의 유전학'", q: "단맛에 끌리는 까닭은 몸(유전·미각)에 있을까요, 환경에 있을까요? 둘 다라면 무엇을 바꿀 수 있을까요?" },
+  meal: { title: "오늘 급식은 과학입니다", meta: "이광렬 · 데이스타 · 2026 · ISBN 9791168274549 · 2장 '카레는 어떻게 세계를 돌아 우리에게 왔을까?'", q: "세계 음식을 급식에 넣을 때 무엇을 지키고, 무엇을 바꿔야 할까요?" },
+  extra: { title: "먹고 마시고 여행하라 1", meta: "함께 읽기(선택): 강재호, 『먹고 마시고 여행하라 1: 음식으로 배우는 통합사회』, 나무를심는사람들, 2026 · 7장 '안동식혜는 빨개' → 메뉴 은행 식혜 1인분 당류 17.04 g은 % 기준치로 몇 %?", q: "" }
+};
+const TERMS = {
+  1: [["근거 수준", "메타분석 › 무작위 대조 실험 › 관찰 연구 › 기관 통계 › 동료 검토 전 › 보도"], ["기준연도·대상", "숫자가 언제, 누구를 센 값인지"], ["판정 범주", "사실·과장·거짓·판단 보류·의견"], ["이중 부담", "한 사회 안에 영양 결핍과 비만이 함께 있음"], ["SSI", "과학 관련 사회적 쟁점: 과학기술과 가치 판단이 얽힌 사회 문제"]],
+  2: [["물질대사", "생명체의 화학 반응. 효소가 필요해요"], ["중성지방", "남는 에너지의 저장 형태. 지방세포에 쌓여요"], ["절약 유전자 가설", "에너지 저장 유전자가 자연선택되었다는 설명. 논쟁 중"], ["경고 표시제", "당·나트륨 등이 많은 식품에 경고를 붙이는 정책"], ["낙인", "사람을 탓하거나 낮추는 표현. 사람을 먼저 써요"]],
+  3: [["% 기준치", "함량 ÷ 1일 영양성분 기준치 × 100"], ["첨가당", "가공·조리 때 넣은 당. 당류는 자연당까지 전부"], ["2,300 mg", "나트륨 만성질환위험감소섭취량(2025 한국인 영양소 섭취기준)"], ["상관과 인과", "함께 변해도 원인이라 단정할 수 없어요"], ["실행 의도", "'만약 (상황)이면 (행동)하겠다'로 정한 계획"]]
+};
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const slides = $$(".slide"); let cur = 0;
+const store = { get(k) { try { return localStorage.getItem("deck_" + k) || ""; } catch (e) { return ""; } }, set(k, v) { try { localStorage.setItem("deck_" + k, v); } catch (e) {} } };
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+/* 무대 크기 맞추기 */
+function fit() { const s = Math.min(innerWidth / 1280, innerHeight / 720) * 0.98; $("#stage").style.transform = `scale(${s})`; }
+addEventListener("resize", fit); fit();
+
+/* 책 정보와 용어 카드 채우기 */
+function fillBooks() {
+  $$(".bk").forEach(el => { const b = BOOKS[el.dataset.k]; if (b) el.textContent = el.dataset.f === "title" ? b.title : "『" + b.title + "』"; });
+  $$(".bkmeta").forEach(el => { const b = BOOKS[el.dataset.k]; if (b) { el.textContent = b.meta; } if (el.dataset.k === "extra") el.closest(".bkextra").hidden = !b; });
+  $$(".bkq").forEach(el => { const b = BOOKS[el.dataset.k]; if (b) el.textContent = b.q; });
+}
+function fillTerms() { $$("[data-terms]").forEach(g => { g.innerHTML = TERMS[g.dataset.terms].map(([t, d]) => `<button class="term" aria-label="${esc(t)}: ${esc(d)}"><div class="in"><div class="f">${esc(t)}</div><div class="b">${esc(d)}</div></div></button>`).join(""); }); }
+fillBooks(); fillTerms();
+$$(".excerpt").forEach(el => { el.textContent = store.get(el.dataset.store); el.addEventListener("input", () => store.set(el.dataset.store, el.textContent)); });
+
+/* 데이터 슬라이드: 민재 나트륨, 준서 산점도, 메뉴 은행 */
+const NA7 = [3900, 4200, 2400, 4100, 3800, 2600], NA_SUB = ["편의점", "편의점", "집", "편의점", "편의점", "집"];
+$("#naChart").innerHTML = NA7.map((v, i) => `<div class="col center a" style="--d:${i + 1};flex:1;gap:6px"><b style="font-size:20px">${v.toLocaleString()}</b><div style="width:70%;height:${Math.round(v / 4500 * 300)}px;background:${v > 2300 ? "var(--coral)" : "var(--mint)"};border-radius:10px 10px 4px 4px" class="nab"></div><span class="small">${i + 1}일 · ${NA_SUB[i]}</span></div>`).join("") +
+  `<div class="refline" style="left:20px;right:20px;width:auto;height:3px;top:auto;bottom:${Math.round(2300 / 4500 * 300) + 36}px"></div>`;
+(() => { const caf = [80, 170, 340, 100, 270, 60], sl = [7.2, 6.1, 4.2, 6.9, 5.0, 7.5];
+  const X = v => 60 + v / 400 * 460, Y = v => 320 - (v - 3) / 6 * 280;
+  $("#scatter").innerHTML = `<line x1="60" y1="320" x2="540" y2="320" stroke="#8d7b5a"/><line x1="60" y1="20" x2="60" y2="320" stroke="#8d7b5a"/>
+    <text x="300" y="352" text-anchor="middle" font-size="18">카페인(mg)</text><text x="20" y="170" font-size="18" transform="rotate(-90 20 170)" text-anchor="middle">잠(시간)</text>` +
+    caf.map((c, i) => `<circle cx="${X(c)}" cy="${Y(sl[i])}" r="11" fill="#A83A25" opacity=".85"><title>카페인 ${c} mg, 잠 ${sl[i]}시간</title></circle><text x="${X(c) + 14}" y="${Y(sl[i]) + 6}" font-size="15">${sl[i]}h</text>`).join(""); })();
+const BANK = window.LUNCH_BANK, M = BANK ? BANK.menus : [], byName = Object.fromEntries(M.map(m => [m.n, m]));
+(() => { const box = $("#aiCheck"), f = n => byName[n] && byName[n].nut;
+  const j = f("흰죽"), e = f("계란찜"), eggA = byName["계란찜"] ? byName["계란찜"].a : [];
+  box.innerHTML = j && e ? `<div class="card a" style="--d:3"><b>흰죽 1인분</b><p class="small">단백질 <b>${j.pro.toFixed(1)} g</b> · 나트륨 ${Math.round(j.na)} mg</p><span class="stamp go v-false" style="--d:8;font-size:20px;padding:3px 10px;border-width:3px">'단백질 풍부'?</span></div>
+    <div class="card a" style="--d:4"><b>계란찜 1인분</b><p class="small">알레르기 <b>${eggA.join(", ")}번(알류)</b> · 나트륨 <b>${Math.round(e.na)} mg</b></p><span class="stamp go v-false" style="--d:10;font-size:20px;padding:3px 10px;border-width:3px">'누구나 안심'?</span></div>
+    <p class="tiny">메뉴 은행 값(식약처 표준데이터, 1인분)</p>` : `<p class="small">메뉴 은행을 불러오지 못했어요.</p>`; })();
+(() => { const names = ["콩나물국", "쇠고기무국", "된장찌개", "육개장", "부대찌개", "마라탕", "바지락미역국", "쌀국수"].filter(n => byName[n] && byName[n].nut);
+  $("#soups").innerHTML = names.map(n => `<button data-act="soup" data-n="${n}">${n}</button>`).join(""); })();
+
+/* 슬라이드 보이기 */
+function counters(sl) { sl.querySelectorAll("[data-count]").forEach(el => { const to = +el.dataset.count, dec = +(el.dataset.dec || 0);
+  if (el.dataset.shown === "0") { el.textContent = "?"; return; }
+  if (RM) { el.textContent = to.toFixed(dec); return; } const t0 = performance.now(), dur = 1200;
+  const step = t => { const k = Math.min(1, (t - t0) / dur), v = to * (1 - Math.pow(1 - k, 3)); el.textContent = v.toFixed(dec); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }); }
+function typeAI(sl) { const el = sl.querySelector("#aiType"); if (!el) return; const t = el.dataset.text; if (RM) { el.textContent = t; return; }
+  el.textContent = ""; el.classList.add("typing"); let i = 0; clearInterval(typeAI.h); typeAI.h = setInterval(() => { el.textContent = t.slice(0, ++i); if (i >= t.length) { clearInterval(typeAI.h); el.classList.remove("typing"); } }, 45); }
+function sortCards(sl) { const pool = sl.querySelector("#pool"); if (!pool || pool.dataset.done) return; pool.dataset.done = 1;
+  const C = [["영양소 합계 계산", "ai"], ["메뉴의 나트륨 찾기", "ai"], ["내 알레르기 확인", "me"], ["오늘 먹고 싶은 것", "me"], ["우리 집 음식 문화", "me"]];
+  pool.innerHTML = C.map(([t, w], i) => `<button class="speech" data-act="sortc" data-w="${w}" style="cursor:pointer;margin:4px 0;font-size:19px">${t}</button>`).join(""); }
+function show(n) { n = Math.max(0, Math.min(slides.length - 1, n)); slides.forEach((s, i) => s.classList.toggle("on", i === n)); cur = n; const s = slides[n];
+  void s.offsetWidth; counters(s); typeAI(s); sortCards(s);
+  $("#bar").style.width = ((n + 1) / slides.length * 100) + "%"; $("#num").textContent = (n + 1) + " / " + slides.length; $("#chap").textContent = s.dataset.ch || "";
+  $("#notes").innerHTML = `<b>${n + 1}번 슬라이드</b> · ${s.dataset.notes || ""}`; try { history.replaceState(null, "", "#" + (n + 1)); } catch (e) {} }
+show((+location.hash.slice(1) || 1) - 1);
+
+/* 조작 */
+let typed = "";
+addEventListener("keydown", e => { if (e.target.isContentEditable) return; const k = e.key;
+  if (k === "ArrowRight" || k === "PageDown" || k === " ") { e.preventDefault(); show(cur + 1); }
+  else if (k === "ArrowLeft" || k === "PageUp") { e.preventDefault(); show(cur - 1); }
+  else if (k === "Home") show(0); else if (k === "End") show(slides.length - 1);
+  else if (k === "n" || k === "N") $("#notes").classList.toggle("on");
+  else if (k === "f" || k === "F") { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); }
+  else if (/^\d$/.test(k)) typed += k; else if (k === "Enter" && typed) { show(+typed - 1); typed = ""; } });
+let tx = null; addEventListener("touchstart", e => { tx = e.touches[0].clientX; }, { passive: true });
+addEventListener("touchend", e => { if (tx == null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1)); tx = null; });
+document.addEventListener("click", e => { const b = e.target.closest("[data-act],.term,.swap,.chips button,a,.excerpt"); const sl = slides[cur];
+  if (!b) { if (e.clientX > innerWidth * 0.66) show(cur + 1); else if (e.clientX < innerWidth * 0.2) show(cur - 1); return; }
+  if (b.classList.contains("term")) return b.classList.toggle("flip");
+  if (b.classList.contains("swap")) { b.textContent = "✅ \"" + b.dataset.to + "\""; b.style.background = "var(--mint-bg)"; return; }
+  const a = b.dataset.act;
+  if (a === "reveal") { const q = b.dataset.q; $$("#" + q + " button").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === "c")); const c = sl.querySelector("[data-count]"); c.dataset.shown = "1"; counters(sl);
+    $("#q1ans").textContent = "③ 10억 명 넘게! 그런데 '언제' 센 숫자일까요?"; const st = $("#q1stamp"); st.classList.add("go"); return; }
+  if (b.closest("#q1") ) { $$("#q1 button").forEach(x => x.setAttribute("aria-pressed", x === b)); return; }
+  if (a === "tilt") { const v = +b.dataset.v; $("#beam").style.transform = `rotate(${v}deg)`; const sz = v < 0 ? 92 : v > 0 ? 44 : 56; ["#fc1", "#fc2", "#fc3"].forEach(id => { const c = $(id); c.style.width = c.style.height = sz + "px"; }); return; }
+  if (a === "fly") { const p = $("#plane"); p.style.left = b.dataset.x + "px"; p.style.top = (+b.dataset.y - 50) + "px"; $$(".pin .bub").forEach(x => x.hidden = true); setTimeout(() => { b.querySelector(".bub").hidden = false; }, RM ? 0 : 700); return; }
+  if (a === "soup") { const m = byName[b.dataset.n], na = Math.round(m.nut.na); $$("#soups button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    $("#soupName").textContent = m.n; $("#soupVal").textContent = na.toLocaleString() + " mg"; const bar = $("#soupBar"); bar.style.setProperty("--w", Math.min(100, na / 2100 * 100) + "%");
+    $("#soupSay").textContent = na > 767 ? `😮 ${m.n} 하나로 한 끼 참고값(767 mg)을 넘어요(${Math.round(na / 767 * 100)}%). 다른 칸에서 무엇을 줄일까요?` : `🙂 ${m.n}은 참고값의 ${Math.round(na / 767 * 100)}%. 김치·주찬까지 더하면 어떨까요?`; return; }
+  if (a === "sortc") { const to = b.dataset.w === "ai" ? "#toAI" : "#toMe"; $(to).appendChild(b); b.removeAttribute("data-act"); b.style.cursor = "default"; return; }
+});
+</script>
+</body>
+</html>
