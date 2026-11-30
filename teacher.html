@@ -918,11 +918,12 @@ function lunchCsv(){
 
 /* ════════════════ 책장 옆 식탁 (activities/read-and-eat.html 결과 파일) ════════════════ */
 /* v1.2부터 광고 글의 결과물에 '주장'(참고 판정)이 있다. 처음판정은 참고 판정 공개 전에 잠근 값 */
-const R_PENS=["주장","근거","반론","과학 개념","의문"], R_VERD=["사실","과장","거짓","판단 보류"];
-const R_FIELD={ to:"받는 사람", feel:"공감", sci:"과학 설명", plan:"제안", end:"마무리", claim:"주장", r1:"근거 1", w1:"근거 1이 주장을 받치는 이유", r2:"근거 2", w2:"근거 2가 주장을 받치는 이유", counter:"예상 반론", rebut:"재반론", rev:"바뀐 생각" };
+const R_PENS=["주장","근거","반론","과학 개념","의문"], R_VERD=["사실","과장","거짓","판단 보류","의견"];
+const R_FIELD={ to:"받는 사람", feel:"공감", sci:"과학 설명", plan:"제안", end:"마무리", claim:"주장", r1:"근거 1", w1:"근거 1이 주장을 받치는 이유", r2:"근거 2", w2:"근거 2가 주장을 받치는 이유", counter:"예상 반론", rebut:"재반론", rev:"바뀐 생각",
+  aiwhat:"AI가 고려한 것", aimiss:"AI가 모르는 나의 조건", aidata:"데이터로 확인한 것", mine:"나의 선택과 이유", delegate:"AI에게 맡길 판단과 맡기지 않을 판단" };
 function rTexts(r){ return Array.isArray(r.글)?r.글.filter(Boolean):[]; }
 function rByText(){ const by={}; reads.forEach(r=>rTexts(r).forEach(t=>{ (by[t.id]=by[t.id]||{ id:t.id, 제목:t.제목, 갈래:t.갈래, list:[] }).list.push({ r, t }); }));
-  const ord=["story","ad","column","law","book"]; return Object.values(by).sort((a,b)=>ord.indexOf(a.id)-ord.indexOf(b.id)); }
+  const ord=["story","ad","column","law","mag48","mag53","book"]; return Object.values(by).sort((a,b)=>ord.indexOf(a.id)-ord.indexOf(b.id)); }
 /* 점검표 항목 이름에서 학생마다 달라지는 부분(개수, 음식 이름)을 걷어 같은 항목끼리 묶는다 */
 function rItemKey(l){ l=String(l||"").replace(/\(\d+\/\d+\)/,"").trim();
   if(/먹을 수 없는 음식/.test(l)) return "알레르기 학생이 먹을 수 없는 음식 카드를 인용하지 않음";
@@ -933,8 +934,8 @@ function rWarn(c){ return /^⚠/.test(String(c.항목||"")); }
 function rChecks(t){ return ((t.결과물||{}).점검||[]).filter(Boolean); }
 function rFails(r){ return rTexts(r).reduce((s,t)=>s+rChecks(t).filter(c=>c.통과===false).length,0); }
 function rPens(r){ const o={}; R_PENS.forEach(p=>o[p]=0); rTexts(r).forEach(t=>Object.entries(t.밑줄||{}).forEach(([k,v])=>{ if(k in o) o[k]+=+v||0; })); return o; }
-function rClaims(){ // 광고 글: 주장별 공개 전 첫 판정 분포
-  const L=reads.flatMap(r=>rTexts(r).filter(t=>t.id==="ad").map(t=>({ r, t, p:t.결과물||{} }))).filter(x=>x.p.처음판정);
+function rClaims(id){ // 참고 판정이 있는 글(광고·잡지): 주장별 공개 전 첫 판정 분포
+  const L=reads.flatMap(r=>rTexts(r).filter(t=>t.id===id).map(t=>({ r, t, p:t.결과물||{} }))).filter(x=>x.p.처음판정);
   const base=(L.find(x=>Array.isArray(x.p.주장))||{}).p; const cl=base?base.주장:[];
   return { L, cl, rows:cl.map(c=>{ const picks=L.map(x=>x.p.처음판정["v_"+c.id]).filter(Boolean), ok=picks.filter(v=>v===c.참고||(c.다른인정||[]).includes(v)).length;
     return { c, picks, ok, dist:R_VERD.map(v=>[v,picks.filter(p=>p===v).length]) }; }) };
@@ -960,11 +961,20 @@ function rOverview(){
     <div class="stat"><div class="k">알레르기·불내증 설명 미통과</div><div class="v" style="color:${sciFail?"var(--amber)":"var(--green)"}">${story?sciFail+"/"+story:"—"}<small> 명(이야기 글)</small></div></div>
   </div>
   <div class="card"><h2>글별 진행</h2>${bt.map(b=>{ const d=b.list.filter(x=>x.t.완료).length; return bar(`${b.제목||b.id} (${b.갈래||""})`,d,b.list.length,"var(--green)","",d+"/"+b.list.length+" 완료"); }).join("")}</div>
+  ${rLevelCard()}
   <div class="card"><h2>밑줄 펜 사용</h2><p class="csub">어떤 읽기를 했는지 보여 줍니다. 근거와 반론 펜이 적으면 '주장만 찾는 읽기'에 머물렀을 수 있습니다.</p>
     ${R_PENS.map(p=>bar(p,pens[p],totP,"var(--cyan)","",pens[p]+"개")).join("")}</div>
   <div class="card"><h2>읽는 법</h2><p class="csub" style="margin:0">쓰기 점검표는 형식 점검입니다. 개념어가 들어 있는지, 내 말로 쓴 글자 수가 충분한지만 봅니다. 통과했다고 내용이 맞는 것은 아니니 글은 '결과물' 탭에서 직접 읽어 주세요.
     광고 판정은 참고 판정과 다르더라도 근거가 타당하면 인정합니다. 처음 판정은 참고 판정을 보기 전에 잠근 값이라 사전 이해를 보여 줍니다.</p></div>`;
 }
+/* 근거 수준: 연구·통계 카드(v1.3부터 '수준' 필드)를 무엇으로 모았는지 */
+const R_LV=["체계적 문헌고찰·메타분석","무작위 대조 실험","관찰 연구","기관 통계·보고서","동료 검토 전 연구","보도·다큐멘터리"];
+function rLevelCard(){ const all=reads.flatMap(r=>rTexts(r).map(t=>({ r, t, lv:(t.근거||[]).map(e=>e&&e.수준).filter(Boolean) }))).filter(x=>x.lv.length);
+  if(!all.length) return "";
+  const cnt={}; R_LV.forEach(l=>cnt[l]=0); all.forEach(x=>x.lv.forEach(l=>{ if(l in cnt) cnt[l]++; })); const tot=Object.values(cnt).reduce((a,b)=>a+b,0)||1;
+  const weak=all.filter(x=>x.lv.every(l=>/동료 검토 전|보도/.test(l)));
+  return `<div class="card"><h2>모은 연구·통계 카드의 근거 수준</h2><p class="csub">잡지 글처럼 연구를 근거로 쓰는 글에서 학생이 어떤 수준의 근거를 모았는지 봅니다. 동료 검토 전 연구나 보도만 모은 글은 ${weak.length}편입니다.</p>
+    ${R_LV.map(l=>bar(l,cnt[l],tot,/동료 검토 전|보도/.test(l)?"var(--amber)":"var(--cyan)",null,cnt[l]+"장")).join("")}</div>`; }
 function rRoster(){
   const rows=reads.map(r=>({ key:readKey(r), r, name:r.이름||"(이름 없음)", team:r.모둠||"", n:rTexts(r).length, done:rTexts(r).filter(t=>t.완료).length,
     pens:Object.values(rPens(r)).reduce((s,v)=>s+v,0), ev:rTexts(r).reduce((s,t)=>s+(t.근거||[]).length,0), fail:rFails(r), ts:r.작성||"" }));
@@ -999,11 +1009,13 @@ function rDetail(r){
       <div class="dline"><span class="lab">돌아보기</span>${esc(t.돌아보기||"—")}</div>`).join("")}</div>`;
 }
 function rItems(){
-  const cs=rClaims();
-  const adHtml=`<div class="card"><h2>광고 주장 판정(공개 전 첫 판정)</h2>${cs.rows.length?`<p class="csub">초록은 참고 판정, 노랑은 근거가 타당하면 함께 인정하는 판정입니다. 일치율이 낮은 주장은 다시 다룰 지점입니다(판정한 학생 ${cs.L.length}명).</p>`
-    +cs.rows.map(x=>`<div class="item"><div class="q"><span class="qn">${+x.c.id+1}</span>${esc(x.c.문장)} ${ratePill(x.picks.length?x.ok/x.picks.length:null)}</div>
-      ${x.dist.map(([v,n])=>{ const ref=v===x.c.참고, alt=(x.c.다른인정||[]).includes(v); return `<div class="bar-wrap"><div class="bar-lab"><span class="mark ${ref?"correct":alt?"target":""}">${ref?"✓":alt?"~":""}</span>${v}</div><div class="bar-track"><div class="bar-fill" style="width:${x.picks.length?Math.round(n/x.picks.length*100):0}%;background:${ref?"var(--green)":alt?"var(--amber)":"#33506e"}"></div></div><div class="bar-val">${n}명</div></div>`; }).join("")}</div>`).join("")
-    :`<p class="csub" style="margin:0">참고 판정까지 마친 광고 글 결과가 아직 없습니다(책장 옆 식탁 v1.2 파일부터 집계).</p>`}</div>`;
+  const ids=[...new Set(["ad",...reads.flatMap(r=>rTexts(r).filter(t=>t.결과물&&Array.isArray(t.결과물.주장)).map(t=>t.id))])];
+  const adHtml=ids.map(id=>{ const cs=rClaims(id), tt=(rByText().find(b=>b.id===id)||{}).제목||(id==="ad"?"광고":id);
+    if(id!=="ad"&&!cs.rows.length) return "";
+    return `<div class="card"><h2>${esc(tt)} — 주장 판정(공개 전 첫 판정)</h2>${cs.rows.length?`<p class="csub">초록은 참고 판정, 노랑은 근거가 타당하면 함께 인정하는 판정입니다. 일치율이 낮은 주장은 다시 다룰 지점입니다(판정한 학생 ${cs.L.length}명).</p>`
+    +cs.rows.map(x=>`<div class="item"><div class="q"><span class="qn">${+x.c.id+1}</span>${esc(x.c.문장)}${x.c.쪽?` <span style="color:var(--faint);font-size:12px">(${esc(x.c.쪽)})</span>`:""} ${ratePill(x.picks.length?x.ok/x.picks.length:null)}</div>
+      ${x.dist.filter(([v,n])=>v!=="의견"||n||x.c.참고==="의견"||(x.c.다른인정||[]).includes("의견")).map(([v,n])=>{ const ref=v===x.c.참고, alt=(x.c.다른인정||[]).includes(v); return `<div class="bar-wrap"><div class="bar-lab"><span class="mark ${ref?"correct":alt?"target":""}">${ref?"✓":alt?"~":""}</span>${v}</div><div class="bar-track"><div class="bar-fill" style="width:${x.picks.length?Math.round(n/x.picks.length*100):0}%;background:${ref?"var(--green)":alt?"var(--amber)":"#33506e"}"></div></div><div class="bar-val">${n}명</div></div>`; }).join("")}</div>`).join("")
+    :`<p class="csub" style="margin:0">참고 판정까지 마친 광고 글 결과가 아직 없습니다(책장 옆 식탁 v1.2 파일부터 집계).</p>`}</div>`; }).join("");
   const ck=rByText().map(b=>{ const items={}; b.list.forEach(x=>rChecks(x.t).forEach(c=>{ const k=rItemKey(c.항목), o=items[k]=items[k]||{ pass:0, fail:0, info:0, warn:0 };
       if(c.통과===true) o.pass++; else if(c.통과===false) o.fail++; else if(rWarn(c)) o.warn++; else o.info++; }));
     const ent=Object.entries(items).filter(([,o])=>o.pass+o.fail+o.warn); if(!ent.length) return "";
