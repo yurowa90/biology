@@ -495,35 +495,44 @@ $$(".excerpt").forEach(el => { el.textContent = store.get(el.dataset.store); el.
 
 
 /* 수업용 발췌 파일(선생님 기기의 JSON)을 불러와 읽기 슬라이드에 띄운다. 발췌는 이 기기에만 저장되고 사이트에는 올라가지 않는다(저작권법 제25조: 수업 목적의 일부분 이용) */
+let ENC = null;
 const PACK = (() => { try { return JSON.parse(localStorage.getItem("deck_pack") || "{}"); } catch (e) { return {}; } })();
 const packIdx = {};
 function paintPack(sl) { const k = sl.dataset.read, list = PACK[k] || [], bar = sl.querySelector(".exbar"), box = sl.querySelector(".excerpt"); if (!bar) return;
   const i = Math.min(packIdx[k] || 0, Math.max(0, list.length - 1)); packIdx[k] = i;
-  bar.querySelector(".nav").hidden = list.length < 2; bar.querySelector(".src").textContent = list.length ? `출처: ${list[i].src} (${i + 1}/${list.length}) · 수업용 발췌` : "";
+  bar.querySelector(".nav").hidden = list.length < 2; bar.querySelector(".closeex").hidden = !Object.keys(PACK).length;
+  bar.querySelector(".src").textContent = list.length ? `출처: ${list[i].src} (${i + 1}/${list.length}) · 수업용 발췌`
+    : Object.keys(PACK).length ? "" : HINT();
   if (list.length) box.textContent = list[i].text; }
+/* 아직 발췌를 열지 않았을 때 무엇을 하면 되는지 알려 준다 */
+function HINT() { return ENC ? "수업 암호를 넣고 '발췌 열기'를 누르면 발췌가 열려요. 화면이 작으면 PC나 태블릿 가로 화면에서 여세요."
+  : "'발췌 불러오기'로 발췌 파일(.json)을 고르세요. PDF는 인쇄해서 보는 자료라 여기서는 열리지 않아요."; }
 $$(".slide[data-read]").forEach(sl => { const box = sl.querySelector(".excerpt"); if (!box) return;
   const bar = document.createElement("div"); bar.className = "exbar";
-  bar.innerHTML = `<label>📂 발췌 불러오기<input type="file" accept=".json,application/json" hidden></label><span class="nav" hidden><button type="button" data-d="-1" aria-label="이전 발췌">◀</button> <button type="button" data-d="1" aria-label="다음 발췌">▶</button></span><span class="src"></span>`;
+  bar.innerHTML = `<label>📂 발췌 불러오기<input type="file" accept=".json,application/json" hidden></label><span class="nav" hidden><button type="button" data-d="-1" aria-label="이전 발췌">◀</button> <button type="button" data-d="1" aria-label="다음 발췌">▶</button></span><button type="button" class="closeex" hidden>발췌 닫기</button><span class="src"></span>`;
   box.insertAdjacentElement("afterend", bar);
   bar.querySelector("input").addEventListener("change", async e => { const f = e.target.files[0]; if (!f) return;
+    if (!/\.json$/i.test(f.name)) { bar.querySelector(".src").textContent = `'${f.name}'은 여기서 열 수 없어요. '마놀린_수업용_발췌.json'을 골라 주세요(PDF는 인쇄용이에요).`; e.target.value = ""; return; }
     try { const j = JSON.parse(await f.text()); const slots = j.slots || j; Object.keys(PACK).forEach(k => delete PACK[k]); Object.assign(PACK, slots); try { localStorage.setItem("deck_pack", JSON.stringify(PACK)); } catch (er) {}
-      $$(".slide[data-read]").forEach(paintPack); } catch (er) { bar.querySelector(".src").textContent = "파일을 읽지 못했어요. 발췌 파일(JSON)이 맞는지 확인해 주세요."; } });
+      $$(".slide[data-read]").forEach(paintPack); } catch (er) { bar.querySelector(".src").textContent = "파일을 읽지 못했어요. '마놀린_수업용_발췌.json'이 맞는지 확인해 주세요."; } });
+  bar.querySelector(".closeex").addEventListener("click", e => { e.stopPropagation(); Object.keys(PACK).forEach(k => delete PACK[k]); try { localStorage.removeItem("deck_pack"); } catch (er) {}
+    $$(".slide[data-read]").forEach(x => { const bx = x.querySelector(".excerpt"); bx.textContent = store.get(bx.dataset.store); paintPack(x); }); if (ENC) addLocks(); });
   bar.addEventListener("click", e => { const b = e.target.closest("button[data-d]"); if (!b) return; e.stopPropagation(); const k = sl.dataset.read, n = (PACK[k] || []).length; if (!n) return; packIdx[k] = ((packIdx[k] || 0) + +b.dataset.d + n) % n; paintPack(sl); });
   paintPack(sl); });
 /* 수업용 배포본에는 암호로 잠근 발췌 파일(excerpts.enc.json)이 함께 있을 수 있다. 수업 암호를 넣어야 열린다(AES-GCM, PBKDF2). 공개본에는 파일이 없다 */
-let ENC = null;
 async function openEnc(pass) { const d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   const km = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"]);
   const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: d(ENC.salt), iterations: ENC.iter, hash: "SHA-256" }, km, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
   const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: d(ENC.iv) }, key, d(ENC.data)); return JSON.parse(new TextDecoder().decode(pt)); }
-if (!Object.keys(PACK).length) fetch("excerpts.enc.json").then(r => r.ok ? r.json() : null).then(j => { if (!j || !j.data) return; ENC = j;
-  $$(".slide[data-read] .exbar").forEach(bar => { const f = document.createElement("form"); f.className = "lock"; f.innerHTML = `<input type="password" placeholder="수업 암호" aria-label="수업 암호" autocomplete="off"><button type="submit">🔓 발췌 열기</button>`;
+function addLocks() { $$(".slide[data-read] .exbar").forEach(bar => { if (bar.querySelector(".lock")) return; const f = document.createElement("form"); f.className = "lock"; f.innerHTML = `<input type="password" placeholder="수업 암호" aria-label="수업 암호" autocomplete="off"><button type="submit">🔓 발췌 열기</button>`;
     f.addEventListener("click", e => e.stopPropagation());
     f.addEventListener("submit", async e => { e.preventDefault(); const src = bar.querySelector(".src");
-      try { const j2 = await openEnc(f.querySelector("input").value); Object.assign(PACK, j2.slots || j2); try { localStorage.setItem("deck_pack", JSON.stringify(PACK)); } catch (er) {}
+      if (!(window.crypto && crypto.subtle)) { src.textContent = "이 브라우저에서는 암호로 열 수 없어요. 주소가 https로 시작하는지 확인하거나 '발췌 불러오기'를 쓰세요."; return; }
+      try { const j2 = await openEnc(f.querySelector("input").value.trim()); Object.assign(PACK, j2.slots || j2); try { localStorage.setItem("deck_pack", JSON.stringify(PACK)); } catch (er) {}
         $$(".slide[data-read] .lock").forEach(x => x.remove()); $$(".slide[data-read]").forEach(paintPack); }
-      catch (er) { src.textContent = "암호가 맞지 않아요."; } });
-    bar.insertBefore(f, bar.firstChild); }); }).catch(() => {});
+      catch (er) { src.textContent = "암호가 맞지 않아요. 대소문자와 하이픈(-)을 확인해 주세요."; } });
+    bar.insertBefore(f, bar.firstChild); }); }
+fetch("excerpts.enc.json").then(r => r.ok ? r.json() : null).then(j => { if (!j || !j.data) return; ENC = j; if (!Object.keys(PACK).length) addLocks(); $$(".slide[data-read]").forEach(paintPack); }).catch(() => {});
 
 /* 데이터 슬라이드: 민재 나트륨, 준서 산점도, 메뉴 은행 */
 const NA7 = [3900, 4200, 2400, 4100, 3800, 2600], NA_SUB = ["편의점", "편의점", "집", "편의점", "편의점", "집"];
