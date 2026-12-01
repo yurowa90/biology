@@ -1,0 +1,196 @@
+<!doctype html>
+<!--
+  읽기 자료 서가 — 차시별 기본 읽기와 선택 읽기(책 5권, 마놀린 10호)
+  · 책·잡지 본문은 싣지 않는다. 서지, 읽을 곳(목차 기준), 읽기 질문만 둔다
+  · 마놀린은 판권면에 무단 복제·배포·2차적 저작물 금지가 명시되어 있어 호수·표제·발행일만 적고, 교실에서는 구독본을 종이로 읽는다
+  · 서지: 예스24·알라딘 상세 페이지 대조(2026. 12. 1.), 마놀린은 각 호 판권면
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>읽기 자료 서가</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@700;800;900&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+/* 서가 한 칸 = 한 차시. 표지가 책등처럼 왼쪽에 서고, 읽을 곳과 질문이 오른쪽에 붙는다 */
+:root{--bg:#EEF2F3;--tray:#fff;--well:#E2E8EA;--ink:#15212A;--muted:#55636D;--line:#C9D3D7;--leaf:#2E7A4D;--leaf-bg:#DDEFE3;--salt:#2457A6;--salt-bg:#DFE8F7;--warn:#B8362B;--warn-bg:#F8E1DE;
+  --disp:"Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11181D;--tray:#1A242B;--well:#223039;--ink:#E6EDF0;--muted:#9DADB7;--line:#33444F;--leaf:#6FCB93;--leaf-bg:#1E3A2A;--salt:#86AEF0;--salt-bg:#1D2C46;--warn:#F08A7E;--warn-bg:#40221F;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#11181D;--tray:#1A242B;--well:#223039;--ink:#E6EDF0;--muted:#9DADB7;--line:#33444F;--leaf:#6FCB93;--leaf-bg:#1E3A2A;--salt:#86AEF0;--salt-bg:#1D2C46;--warn:#F08A7E;--warn-bg:#40221F;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+.wrap{max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+a{color:var(--salt)} a:focus-visible,button:focus-visible{outline:3px solid var(--salt);outline-offset:2px}
+header{padding-top:28px;display:flex;flex-direction:column;gap:8px}
+h1{font:900 clamp(28px,4.6vw,42px)/1.2 var(--disp);margin:0}
+h2{font:800 20px/1.3 var(--disp);margin:0}
+.lede{color:var(--muted);margin:0;max-width:68ch}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;font-size:14px}
+.bar button{font:700 14px var(--body);padding:8px 16px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.shelf{background:var(--tray);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px;break-inside:avoid}
+.shelf .k{font:700 12.5px var(--body);color:var(--leaf);letter-spacing:.04em}
+.book{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:start;background:var(--well);border-radius:14px;padding:12px}
+.book.main{background:var(--leaf-bg)}
+.book img{width:84px;height:auto;border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.18);display:block}
+.book .noimg{width:84px;aspect-ratio:3/4;border-radius:4px;background:var(--tray);border:1px dashed var(--line);display:grid;place-items:center;font:800 13px var(--disp);text-align:center;color:var(--muted);padding:6px}
+.book p{margin:0}
+.book .t{font-weight:700}
+.book .m{font-size:13px;color:var(--muted)}
+.book .q{font-size:14px;margin-top:4px}
+.book .q b{color:var(--leaf)}
+.tag{display:inline-block;font:700 11.5px var(--body);padding:1px 8px;border-radius:999px;background:var(--tray);border:1px solid var(--line);margin-right:4px}
+.tag.main{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{font:700 15px var(--body);padding:9px 16px;border-radius:999px;border:2px solid var(--line);background:var(--tray);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.std{font-size:12.5px;color:var(--salt)}
+.tblw{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--tray)}
+table{border-collapse:collapse;width:100%;min-width:680px;font-size:13.5px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{background:var(--well);font-size:12.5px;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{background:var(--warn-bg);border-left:4px solid var(--warn);padding:10px 14px;border-radius:0 12px 12px 0;font-size:13.5px}
+@media (max-width:520px){.book{grid-template-columns:64px minmax(0,1fr)}.book img,.book .noimg{width:64px}}
+@media print{
+  .tabs{display:none} [role="tabpanel"][hidden]{display:flex!important}
+  :root{--bg:#fff;--tray:#fff;--well:#F3F5F6;--ink:#000;--muted:#444;--line:#bbb;--leaf:#1F6B40;--leaf-bg:#EAF5EE;--salt:#1C4F99;--warn-bg:#FBEDEB;color-scheme:light}
+  @page{size:A4;margin:12mm}
+  body{padding:0;font-size:12px} .bar{display:none} header{padding-top:0}
+  .shelf{padding:10px;border-radius:10px} .book{padding:8px} .book img,.book .noimg{width:60px} .book{grid-template-columns:60px minmax(0,1fr)}
+  table{min-width:0;font-size:11px} th,td{padding:4px 6px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="bar"><a href="../index.html">← 수업 세트로</a><button type="button" onclick="window.print()">인쇄하기</button></div>
+  <h1>읽기 자료 서가</h1>
+  <p class="lede">차시마다 <b>기본 읽기</b> 하나로 시작하고, 반의 관심과 시간에 따라 <b>선택 읽기</b>를 더해요. 책과 잡지의 본문은 싣지 않았어요. 선생님이 고른 짧은 단락을 쪽수와 함께 종이로 읽어요(저작권법 제28조 인용, 제37조 출처 표시).</p>
+</header>
+<div class="tabs" role="tablist" aria-label="읽기 자료 보기">
+  <button type="button" role="tab" id="t-shelf" aria-controls="p-shelf" aria-selected="true">차시별 서가</button>
+  <button type="button" role="tab" id="t-std" aria-controls="p-std" aria-selected="false">마놀린 × 통합과학 성취기준</button>
+</div>
+<div id="p-shelf" role="tabpanel" aria-labelledby="t-shelf" style="display:flex;flex-direction:column;gap:18px">
+
+<section class="shelf" aria-labelledby="s1">
+  <div class="k">1차시 · 같은 점심, 다른 나라 · 슬라이드 1–8</div><h2 id="s1">숫자를 믿기 전에 묻기</h2>
+  <div class="book main"><div class="noimg">마놀린<br>48호</div><div>
+    <p><span class="tag main">기본</span><span class="t">마놀린 48호 「소아비만의 위험성」</span></p>
+    <p class="m">표제 「성장 또는 비대」 · 2025. 5. 15. · ISSN 3022-5728</p>
+    <p class="q"><b>읽기 질문</b> 이 기사의 숫자는 언제, 누구를, 어떤 기준으로 센 것일까요?</p></div></div>
+  <div class="book"><div class="noimg">마놀린<br>3호</div><div>
+    <p><span class="tag">선택</span><span class="t">마놀린 3호 「비만과 차별」</span></p>
+    <p class="m">표제 「여성의 외모에 대한 사회적 편견」</p>
+    <p class="q"><b>읽기 질문</b> 몸에 대한 말 가운데 사실 주장과 편견을 어떻게 가를 수 있을까요?</p></div></div>
+</section>
+
+<section class="shelf" aria-labelledby="s2">
+  <div class="k">2차시 · 당·나트륨 정책, 나라 옮겨 보기 · 슬라이드 9–16</div><h2 id="s2">소금·설탕·향신료가 지나온 길</h2>
+  <div class="book main"><img src="../img/cover-geo.jpg" alt="『지리 레시피』 표지" width="84" height="112" loading="lazy"><div>
+    <p><span class="tag main">기본</span><span class="t">『지리 레시피: 음식으로 풀어 쓴 지리이야기』</span></p>
+    <p class="m">강재호 · 황금비율 · 2015 · ISBN 9791185202013 · 1장 '양념' 중 소금, 설탕(사탕수수와 사탕무, 노예와 설탕)</p>
+    <p class="q"><b>읽기 질문</b> 설탕과 소금은 어느 땅에서, 누구의 노동으로 우리 식탁에 왔을까요?</p></div></div>
+  <div class="book"><img src="../img/cover-history.jpg" alt="『오늘 급식은 세계사입니다』 표지" width="84" height="123" loading="lazy"><div>
+    <p><span class="tag">선택</span><span class="t">『오늘 급식은 세계사입니다』</span></p>
+    <p class="m">권재원 글, 신병근 그림 · 데이스타 · 2026 · ISBN 9791168275010 · 3부 2장 '후추 한 알이 국경선을 바꿨다고?', 3장 '고추는 원래 한국 음식이 아니라고?'</p>
+    <p class="q"><b>읽기 질문</b> 향신료를 둘러싼 무역은 지금의 당·나트륨 정책처럼 누구에게 이익과 부담을 나눴을까요?</p></div></div>
+  <div class="book"><div class="noimg">마놀린<br>3호</div><div>
+    <p><span class="tag">선택</span><span class="t">마놀린 3호 「비만과 차별」</span></p>
+    <p class="m">2차시 '낙인 없는 말로 바꾸기'와 이어 읽기</p>
+    <p class="q"><b>읽기 질문</b> 정책이 특정 집단을 탓하는 말로 들리지 않으려면 무엇을 바꿔야 할까요?</p></div></div>
+</section>
+
+<section class="shelf" aria-labelledby="s3">
+  <div class="k">3차시 · 데이터로 내 식탁의 당·나트륨 읽기 · 슬라이드 17–23</div><h2 id="s3">단맛의 이유, 라벨의 숫자, AI의 추천</h2>
+  <div class="book main"><div class="noimg">요리<br>생물학</div><div>
+    <p><span class="tag main">기본</span><span class="t">『알고 먹으면 더 맛있는 요리 생물학』</span></p>
+    <p class="m">오구라 아키히코, 송수진 옮김 · 계단 · 2017 · ISBN 9788998243074 · 1강 '맛' 중 '단맛을 더 잘 느끼는 사람', 깊이 읽기 '미맹의 유전학'</p>
+    <p class="q"><b>읽기 질문</b> 단맛에 끌리는 까닭은 몸(유전·미각)에 있을까요, 환경에 있을까요?</p></div></div>
+  <div class="book"><div class="noimg">마놀린<br>8호</div><div>
+    <p><span class="tag">선택</span><span class="t">마놀린 8호 「가공식품과 건강」</span></p>
+    <p class="m">표제 「초가공식품의 식탁 점령」 · 2023. 9. 14.</p>
+    <p class="q"><b>읽기 질문</b> 기사 속 음료의 원재료 표시를 3차시 % 기준치 계산과 어떻게 연결할 수 있을까요?</p></div></div>
+  <div class="book"><div class="noimg">마놀린<br>52·53호</div><div>
+    <p><span class="tag">선택</span><span class="t">마놀린 52호 「인공지능과 사회: 책임」 · 53호 「인공지능과 사회: 취향」</span></p>
+    <p class="m">52호 표제 「누구도 책임지지 않는다면?」 2025. 7. 10. · 53호 2025. 7. 24.</p>
+    <p class="q"><b>읽기 질문</b> AI 식단 알림이 틀렸다면 책임은 누구에게 있을까요? 내 입맛을 AI가 정해도 될까요?</p></div></div>
+</section>
+
+<section class="shelf" aria-labelledby="s4">
+  <div class="k">4차시 · 당·나트륨을 줄인 세계 식량의 날 급식 · 슬라이드 24–28</div><h2 id="s4">급식 한 끼에 담긴 과학·경제·세계</h2>
+  <div class="book main"><img src="../img/cover-science.jpg" alt="『오늘 급식은 과학입니다』 표지" width="84" height="122" loading="lazy"><div>
+    <p><span class="tag main">기본</span><span class="t">『오늘 급식은 과학입니다』</span></p>
+    <p class="m">이광렬 글, 신병근 그림 · 데이스타 · 2026 · ISBN 9791168274549 · 2장 '카레는 어떻게 세계를 돌아 우리에게 왔을까?'</p>
+    <p class="q"><b>읽기 질문</b> 세계 음식을 급식에 넣을 때 무엇을 지키고, 무엇을 바꿔야 할까요?</p></div></div>
+  <div class="book"><img src="../img/cover-economy.jpg" alt="『오늘 급식은 경제입니다』 표지" width="84" height="123" loading="lazy"><div>
+    <p><span class="tag">선택</span><span class="t">『오늘 급식은 경제입니다: 생각하는 십 대를 위한 맛있는 경제 이야기』</span></p>
+    <p class="m">홍기훈 글, 신병근 그림 · 데이스타 · 2026 · ISBN 9791168274648 · 1장 '왜 우리 학교 급식에는 매주 마라탕과 랍스터가 안 나올까?', 10장 '잔반통은 왜 매일 다시 가득 찰까?'</p>
+    <p class="q"><b>읽기 질문</b> 내 식판에서 '포기한 것'에는 영양 말고 어떤 비용과 조건이 숨어 있을까요?</p></div></div>
+  <div class="book"><img src="../img/cover-history.jpg" alt="『오늘 급식은 세계사입니다』 표지" width="84" height="123" loading="lazy"><div>
+    <p><span class="tag">선택</span><span class="t">『오늘 급식은 세계사입니다』</span></p>
+    <p class="m">4부 4장 '돈가스와 핫도그의 국적은 어디일까?', 3부 1장 '커리는 어쩌다 카레가 되었을까?'</p>
+    <p class="q"><b>읽기 질문</b> 세계 음식이 우리 급식에 오면서 나트륨과 기름은 어떻게 달라졌을까요?</p></div></div>
+  <div class="book"><div class="noimg">마놀린<br>미래 식량</div><div>
+    <p><span class="tag">선택</span><span class="t">마놀린 16호 「식품과 생체공학」 · 28호 「매미와 곤충식」 · 41호 「수산양식의 혁신」 · 1호 「음식과 동물권」</span></p>
+    <p class="m">16호 「잘 키운 세포 하나 열 마리 소 안 부럽다」 2024. 1. 11. · 28호 「바삭바삭 맴맴」 2024. 7. 4. · 41호 「힘들지만 보람된 물고기 기르기」 2025. 1. 23. · 1호 「우리가 먹는 음식, 음식이 되는 동물」</p>
+    <p class="q"><b>읽기 질문</b> 미래의 급식 단백질은 무엇이어야 할까요? 영양·환경·동물·비용 가운데 무엇을 먼저 따질까요?</p></div></div>
+  <div class="book"><div class="noimg">마놀린<br>14호</div><div>
+    <p><span class="tag">선택</span><span class="t">마놀린 14호 「인간과 환경」</span></p>
+    <p class="m">표제 「지구를 사랑한 당신께 이 상을 드립니다」(2023 어스샷 상) · 2023. 12. 7.</p>
+    <p class="q"><b>읽기 질문</b> 우리 반 당·나트륨 약속을 '행동하는 세계시민'의 실천으로 넓힌다면 무엇을 더할까요?</p></div></div>
+</section>
+
+</div>
+<div id="p-std" role="tabpanel" aria-labelledby="t-std" hidden style="flex-direction:column;gap:18px">
+<section class="shelf">
+  <h2>마놀린으로 넓히는 통합과학</h2>
+  <p class="lede" style="font-size:14px">영양·식생활 4차시 밖에서도, 마놀린 한 호를 읽고 통합과학의 다른 성취기준으로 이어 갈 수 있어요. 성취기준은 교육부 고시 제2022-33호 [별책 9] 원문이에요.</p>
+  <div class="tblw"><table>
+    <thead><tr><th style="width:17%">마놀린</th><th style="width:33%">이어지는 성취기준</th><th style="width:28%">탐구 질문</th><th>함께 쓰는 활동</th></tr></thead>
+    <tbody>
+      <tr><td><b>48호</b> 소아비만의 위험성</td><td class="std">[10통과1-03-05] 생명 시스템을 유지하기 위해서 다양한 화학 반응과 물질 출입이 필요함을 이해하고, 일상생활에서 활용되는 화학 반응 사례를 조사하여 발표할 수 있다.</td><td>남는 에너지는 어떤 화학 반응을 거쳐 지방세포에 저장될까요? 글의 숫자는 어떤 기준으로 센 것일까요?</td><td>책장 옆 식탁(주장 판정), 효소 반응속도 워크북, 수업 슬라이드 10</td></tr>
+      <tr><td><b>8호</b> 가공식품과 건강</td><td class="std">[10통과1-03-05] (위와 같음) · [10통과2-03-04] 과학기술의 발전 과정에서 발생할 수 있는 과학 관련 사회적 쟁점(SSI)과 과학기술 이용에서 과학 윤리의 중요성에 대해 논증할 수 있다.</td><td>식품 가공에 쓰이는 화학 반응은 무엇이고, 가공 정도로 식품을 나누는 기준은 믿을 만할까요?</td><td>식탁 상담소(영양표시 읽기), 수업 슬라이드 18</td></tr>
+      <tr><td><b>16호</b> 식품과 생체공학(배양육)</td><td class="std">[10통과2-03-03] 인공지능 로봇, 사물인터넷 등과 같이 과학기술의 발전을 인간 삶과 환경 개선에 활용하는 사례를 찾고, 이러한 과학기술의 발전이 미래 사회에 미치는 유용성과 한계를 예측할 수 있다.</td><td>배양육은 환경과 식량 문제를 얼마나 풀 수 있을까요? 유용성과 한계를 근거로 예측해요.</td><td>급식실의 1년(미래 급식 설계), 4차시 선택 읽기</td></tr>
+      <tr><td><b>28호</b> 매미와 곤충식</td><td class="std">[10통과2-02-01] 생태계 구성요소를 이해하고 생물과 환경 사이의 상호 관계를 설명할 수 있다. · [10통과2-02-03] 온실효과 강화로 인한 지구온난화의 메커니즘을 이해하고, 엘니뇨, 사막화 등과 같은 현상이 지구 환경과 인간 생활에 미치는 영향과 대처 방안을 분석할 수 있다.</td><td>기온 변화는 곤충의 한살이와 우리의 먹거리에 어떤 영향을 줄까요?</td><td>엘니뇨·라니냐 탐구 워크북</td></tr>
+      <tr><td><b>41호</b> 수산양식의 혁신</td><td class="std">[10통과2-02-02] 먹이 관계와 생태 피라미드를 중심으로 생태계 평형이 유지되는 과정을 이해하고, 환경의 변화가 생태계에 미칠 수 있는 영향에 대해 협력적으로 소통할 수 있다.</td><td>남획과 양식은 바다의 먹이 관계와 생태계 평형을 어떻게 바꿀까요?</td><td>급식실의 1년(생선 반찬 고르기), 모둠 토의</td></tr>
+      <tr><td><b>14호</b> 인간과 환경(어스샷 상)</td><td class="std">[10통과2-02-06] 에너지 효율의 의미와 중요성을 이해하고, 지속가능한 발전과 지구 환경 문제 해결에 신재생 에너지 기술을 활용하는 방안을 탐색할 수 있다.</td><td>수상한 해결책 가운데 우리 학교 급식실에 옮길 수 있는 것은 무엇일까요?</td><td>4차시 학급 약속</td></tr>
+      <tr><td><b>52·53호</b> 인공지능과 사회(책임·취향)</td><td class="std">[10통과2-03-03] (위와 같음) · [10통과2-03-02] 빅데이터를 과학기술사회에서 사용하고 있는 사례를 조사하고, 빅데이터 활용의 장점과 문제점을 추론할 수 있다.</td><td>AI의 추천이 틀렸을 때 책임은 누구에게 있을까요? 추천이 모두의 취향을 비슷하게 만들지는 않을까요?</td><td>식탁 상담소(AI 알림 판정), 수업 슬라이드 21–22</td></tr>
+      <tr><td><b>1·3호</b> 음식과 동물권 · 비만과 차별</td><td class="std">[10통과2-03-04] (위와 같음)</td><td>과학적 사실과 가치 판단을 나눠 논증해 봐요. 누구의 입장이 빠져 있나요?</td><td>책장 옆 식탁(주장–근거–반론), 2차시 낙인 없는 말</td></tr>
+    </tbody>
+  </table></div>
+</section>
+<section class="shelf" aria-labelledby="sm">
+  <h2 id="sm">마놀린 호별 목록</h2>
+  <div class="tblw"><table>
+    <thead><tr><th>호</th><th>주제</th><th>표제</th><th>발행일</th><th>쓰는 차시</th></tr></thead>
+    <tbody>
+      <tr><td class="n">1</td><td>음식과 동물권</td><td>우리가 먹는 음식, 음식이 되는 동물</td><td class="n">판권면 확인</td><td>4(선택)</td></tr>
+      <tr><td class="n">3</td><td>비만과 차별</td><td>여성의 외모에 대한 사회적 편견</td><td class="n">판권면 확인</td><td>1·2(선택)</td></tr>
+      <tr><td class="n">8</td><td>가공식품과 건강</td><td>초가공식품의 식탁 점령</td><td class="n">2023. 9. 14.</td><td>3(선택)</td></tr>
+      <tr><td class="n">14</td><td>인간과 환경</td><td>지구를 사랑한 당신께 이 상을 드립니다</td><td class="n">2023. 12. 7.</td><td>4(선택)</td></tr>
+      <tr><td class="n">16</td><td>식품과 생체공학</td><td>잘 키운 세포 하나 열 마리 소 안 부럽다</td><td class="n">2024. 1. 11.</td><td>4(선택)</td></tr>
+      <tr><td class="n">28</td><td>매미와 곤충식</td><td>바삭바삭 맴맴, 새로운 여름 보양식의 등장</td><td class="n">2024. 7. 4.</td><td>4(선택)</td></tr>
+      <tr><td class="n">41</td><td>수산양식의 혁신</td><td>힘들지만 보람된 물고기 기르기</td><td class="n">2025. 1. 23.</td><td>4(선택)</td></tr>
+      <tr><td class="n">48</td><td>소아비만의 위험성</td><td>성장 또는 비대</td><td class="n">2025. 5. 15.</td><td><b>1(기본)</b></td></tr>
+      <tr><td class="n">52</td><td>인공지능과 사회: 책임</td><td>누구도 책임지지 않는다면?</td><td class="n">2025. 7. 10.</td><td>3(선택)</td></tr>
+      <tr><td class="n">53</td><td>인공지능과 사회: 취향</td><td>—</td><td class="n">2025. 7. 24.</td><td>3(선택)</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">마놀린의 글은 수업에 필요한 일부분만 화면에 띄워 함께 읽어요(저작권법 제25조). 발췌는 수업 슬라이드의 ‘발췌 불러오기’로 선생님 기기에서 열고, 누구나 볼 수 있는 곳에는 올리지 않아요. 전체 글은 구독한 종이판으로 읽어요.</p>
+</section>
+
+</div>
+<p class="lede" style="font-size:13px">서지 확인: 예스24·알라딘 상세 페이지(2026. 12. 1. 대조), 마놀린 각 호 판권면. 표지 이미지는 책을 알아보기 위한 축소 이미지이며 저작권은 각 출판사에 있어요.</p>
+</div>
+<script>
+document.querySelectorAll('[role="tab"]').forEach(function(t){t.addEventListener('click',function(){
+  document.querySelectorAll('[role="tab"]').forEach(function(x){var on=x===t;x.setAttribute('aria-selected',on);var p=document.getElementById(x.getAttribute('aria-controls'));p.hidden=!on;p.style.display=on?'flex':'';});
+  try{history.replaceState(null,'','#'+(t.id==='t-std'?'standards':'shelf'));}catch(e){}
+});});
+if(location.hash==='#standards')document.getElementById('t-std').click();
+</script>
+</body>
+</html>
