@@ -127,6 +127,10 @@ h1{rotate:-2deg} h2{rotate:-1deg;transform-origin:left center}
 .track{background:#fff;border:2px solid var(--ink);border-radius:999px} .fill{border-radius:0}
 .val,.big{font-weight:400}
 .stamp{align-self:center}
+/* 무대를 화면 한가운데에 고정한다. 격자 가운데 정렬은 화면이 1280px보다 좁으면 무대가 오른쪽 밖으로 밀려 휴대폰에서 검은 화면만 보였다 */
+#viewport{display:block} #stage{position:absolute;left:50%;top:50%;margin:-360px 0 0 -640px}
+#turn{display:none;position:fixed;left:0;right:0;top:14px;text-align:center;color:#e6e6e2;font:600 15px var(--body);z-index:8}
+@media (orientation:portrait) and (max-width:700px){#turn{display:block}}
 .speech{border-color:var(--ink)} .speech.ai{border-color:var(--ink)}
 .term .f{border-color:var(--ink)} .term .b{border:2px solid var(--ink)}
 .excerpt{border-color:var(--ink)}
@@ -157,6 +161,7 @@ h1{rotate:-2deg} h2{rotate:-1deg;transform-origin:left center}
 </style>
 </head>
 <body>
+<div id="turn">휴대폰을 가로로 돌리면 크게 보여요</div>
 <div id="viewport"><div id="stage" role="region" aria-roledescription="프레젠테이션" aria-label="수업 슬라이드">
 <div id="bar"></div><div id="chap"></div><div id="num" aria-live="polite"></div>
 
