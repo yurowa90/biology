@@ -103,6 +103,7 @@
     .claim{background:#fff; border-color:#999} .claim dt{color:#444} .muted{color:#444}
   }
 </style>
+<script src="device-bar.js" data-keys="meallab_v1" defer></script>
 </head>
 <body>
 <header class="top">
@@ -167,14 +168,14 @@
     </div>
     <label for="qGuess">예상(가설)과 그렇게 생각한 이유</label>
     <textarea id="qGuess" placeholder="예: 바다와 가까우면 해산물 구하기가 쉬워서 더 자주 나올 것 같다"></textarea>
-    <div class="btns"><button class="btn pri" id="qNext" data-go="2" disabled>질문 확정하고 정제 미션 시작</button><span class="muted small" id="qHint"></span></div>
+    <div class="btns"><button class="btn pri" id="qNext" data-go="2" disabled>질문 확정하고 오류 데이터 고치기 시작</button><span class="muted small" id="qHint"></span></div>
   </div>
 </section>
 
 <!-- 2. 정제 미션 -->
 <section id="s2">
   <div class="card">
-    <div class="kicker">2단계 · 정제 미션</div>
+    <div class="kicker">2단계 · 오류 데이터 고치기</div>
     <h2>원본은 지저분하다 — 직접 고쳐 보기</h2>
     <p>아래는 나이스에서 받은 <b>처리 전 원본</b>에서 뽑은 <span id="rawN"></span>끼입니다. 같은 메뉴가 여러 이름으로 적혀 있고, 알레르기 번호가 붙어 있고, 말이 안 되는 열량도 있습니다.
       네 가지 미션을 끝내면 차트 빌더가 쓰는 데이터가 어떻게 만들어졌는지 알게 됩니다.</p>
@@ -245,7 +246,7 @@
       <div><label for="cbView">그래프</label><select id="cbView">
         <option value="month">월별 등장률</option><option value="sigun">시군 비교</option><option value="year">학년도 추이(같은 3~10월)</option>
         <option value="nutr">영양소 분포</option><option value="school">우리 학교 대 경기도</option><option value="featured">그 달의 특징 메뉴(전수)</option>
-        <option value="rule">추천 규칙 실험</option><option value="live">우리 학교 최근 급식(나이스 실시간)</option><option value="peer">또래 통계(청소년건강행태조사)</option></select></div>
+        <option value="rule">급식 추천 규칙 만들기</option><option value="live">우리 학교 최근 급식 조회(NEIS)</option><option value="peer">또래 통계(청소년건강행태조사)</option></select></div>
       <div id="cbTargetBox"><label for="cbTarget">대상</label><select id="cbTarget"></select></div>
       <div id="cbWordBox"><label for="cbWord">또는 낱말(| 로 여러 개)</label><input type="text" id="cbWord" placeholder="예: 수박|화채"></div>
     </div>
@@ -390,7 +391,7 @@ function currentRule() {
 }
 
 /* ============================== 단계 이동 ============================== */
-const STEPS = [["시작·데이터 카드", "문제와 데이터 읽기", "📋"], ["질문 보드", "답할 수 있는 질문", "❓"], ["정제 미션", "원본 고치기", "🧹"],
+const STEPS = [["시작·데이터 카드", "문제와 데이터 읽기", "📋"], ["질문 보드", "답할 수 있는 질문", "❓"], ["오류 데이터 고치기", "원본 고치기", "🧹"],
   ["재료 분류 사전", "규칙과 오류", "📖"], ["차트 빌더", "그래프 만들기", "📊"], ["주장 카드", "주장·근거·추론·한계", "🗂️"], ["데이터 이야기", "발표 한 장", "📢"]];
 function renderSteps() {
   $("#steps").innerHTML = STEPS.map((s, i) => `<button class="step ${state.step === i ? "on" : ""} ${state.done[i] ? "done" : ""}" data-step="${i}">

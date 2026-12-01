@@ -341,6 +341,7 @@
     .rt, .eyebrow{color:#000 !important}
   }
 </style>
+<script src="device-bar.js" data-keys="mm_student,enso_state" defer></script>
 </head>
 <body>
 
@@ -1077,7 +1078,7 @@ async function loadONI(){
       if(r.ok){ const j = await r.json(); if(setONI(j, "data/oni.json (같은 사이트)")) return; }
     }catch(e){}
   }
-  if(typeof ONI_SNAPSHOT!=="undefined" && ONI_SNAPSHOT && setONI(ONI_SNAPSHOT, "내장 스냅샷")) return;
+  if(typeof ONI_SNAPSHOT!=="undefined" && ONI_SNAPSHOT && setONI(ONI_SNAPSHOT, "저장된 기본 데이터(최신 관측을 불러오지 못해 대신 열었어요)")) return;
   ONI = {series:null, source:"", meta:null, state:"none", error:""};
 }
 function episodes(series){
@@ -1124,7 +1125,7 @@ function rData(){
       <div class="ro"><div class="rk">기준</div><div class="rv" style="font-size:12.5px; white-space:normal; font-family:var(--sans); color:var(--muted)">±0.5 ℃ 이상이 연속 5개 계절</div></div>
     </div>`;
   } else {
-    srcHtml = `<div class="srcbar"><span class="pill a">데이터 없음</span><span>실제 ONI 자료를 불러오지 못했습니다. 배포된 사이트에서는 빌드 때 NOAA 자료가 자동으로 들어갑니다. 지금은 NOAA의 <a href="${ONI_URL}" target="_blank" rel="noopener">oni.ascii.txt</a> 파일을 받아 직접 불러올 수 있습니다.</span></div>`;
+    srcHtml = `<div class="srcbar"><span class="pill a">데이터 없음</span><span>최신 관측 데이터를 불러오지 못했어요. 선생님이 나눠 준 데이터 파일이 있다면 아래에서 불러올 수 있어요. (NOAA <a href="${ONI_URL}" target="_blank" rel="noopener">원본 파일</a>)</span></div>`;
   }
   main.innerHTML = `<div class="panel">
     <div class="eyebrow">STEP 04 · 실제 데이터 DATA</div>
@@ -1427,7 +1428,7 @@ function rGrasps(){
       <div class="tools">
         <button class="btn btn-check btn-sm" id="gCheckBtn" onclick="graspsCheck()">✓ 자가 점검</button>
         <button class="btn btn-prev btn-sm" id="gExBtn" onclick="toggleGraspsExemplar()">예시 개요 보기</button>
-        ${CONFIG.showPromptCopy ? `<button class="btn btn-prev btn-sm" id="gPcBtn" onclick="copyGraspsPrompt()">AI 도우미용 프롬프트 복사</button>` : ""}
+        ${CONFIG.showPromptCopy ? `<button class="btn btn-prev btn-sm" id="gPcBtn" onclick="copyGraspsPrompt()">피드백 질문 복사하기 (외부 AI에 붙여넣어 점검)</button>` : ""}
       </div>
       <div class="gate" id="gExGate"></div>
       <div class="sc-out hidden" id="gCheckOut"></div>
@@ -1473,7 +1474,7 @@ function updateGraspsGate(){
   btn.textContent = v ? (exOpen[b.id] ? "예시 개요 숨기기" : "예시 개요 다시 보기") : "예시 개요 보기";
   g.className = "gate" + (v ? " seen" : "");
   g.textContent = v ? `예시 개요 열람 기록: ${fmtTime(v.at)} (열람 당시 직접 쓴 부분 ${v.len!=null?v.len:"?"}자) — 보고서에 함께 표시됩니다.`
-    : n<MIN_EXEMPLAR_LEN ? `예시 개요는 먼저 ${MIN_EXEMPLAR_LEN}자 이상 스스로 쓴 뒤에 열 수 있어요 (작성 틀 문구를 뺀 직접 쓴 부분 ${n}자). 열람 여부는 보고서에 기록됩니다.`
+    : n<MIN_EXEMPLAR_LEN ? `내 생각을 ${MIN_EXEMPLAR_LEN}자 이상 적으면 예시 개요와 비교해 볼 수 있어요 (작성 틀 문구를 뺀 직접 쓴 부분 ${n}/${MIN_EXEMPLAR_LEN}자). 열어 본 기록은 보고서에 남아요.`
     : "이제 예시 개요를 열 수 있어요. 열람 여부와 시각은 보고서에 기록됩니다.";
 }
 window.graspsCheck = ()=>{
