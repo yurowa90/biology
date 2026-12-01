@@ -130,6 +130,7 @@ h1{rotate:-2deg} h2{rotate:-1deg;transform-origin:left center}
 /* 눌러야 나타나는 요소: 다음(→·오른쪽 누르기·밀기)을 한 번 더 누르면 보인다 */
 [data-step]:not(.shown){visibility:hidden;animation:none!important}
 .slide.on [data-step].shown{animation-delay:0s}
+#more{position:absolute;right:96px;bottom:10px;font:700 20px var(--hand);color:var(--mint);rotate:-2deg;pointer-events:none}
 /* 무대를 화면 한가운데에 고정한다. 격자 가운데 정렬은 화면이 1280px보다 좁으면 무대가 오른쪽 밖으로 밀려 휴대폰에서 검은 화면만 보였다 */
 #viewport{display:block} #stage{position:absolute;left:50%;top:50%;margin:-360px 0 0 -640px}
 #turn{display:none;position:fixed;left:0;right:0;top:14px;text-align:center;color:#e6e6e2;font:600 15px var(--body);z-index:8}
@@ -166,7 +167,7 @@ h1{rotate:-2deg} h2{rotate:-1deg;transform-origin:left center}
 <body>
 <div id="turn">휴대폰을 가로로 돌리면 크게 보여요</div>
 <div id="viewport"><div id="stage" role="region" aria-roledescription="프레젠테이션" aria-label="수업 슬라이드">
-<div id="bar"></div><div id="chap"></div><div id="num" aria-live="polite"></div>
+<div id="bar"></div><div id="chap"></div><div id="num" aria-live="polite"></div><div id="more" hidden></div>
 
 <!-- ───────────── 1 표지 ───────────── -->
 <section class="slide center" data-ch="시작" data-notes="<b>인사·목표 공유(1분)</b> 이번 단원은 '책과 기사에서 출발해 데이터로 따지고 내 식탁을 바꾸는' 4차시입니다. 세 역량(데이터 분석·세계시민·당나트륨 자기관리)을 미리 짚어 줍니다.">
@@ -245,7 +246,7 @@ h1{rotate:-2deg} h2{rotate:-1deg;transform-origin:left center}
     <div class="col center a" style="--d:4"><span class="stamp go v-hold" style="--d:8">판단 보류</span><p class="small">지금 정보로는 확인할 수 없다</p></div>
     <div class="col center a" style="--d:5"><span class="stamp go v-op" style="--d:10">의견</span><p class="small">가치·선호를 밝힌 말. 동의와 이유로</p></div>
   </div>
-  <div class="speech a" style="--d:9">🗣 "우리 반 절반이 아침을 거른대!" → <span class="stamp go v-hold" style="--d:13;font-size:22px;padding:4px 12px;border-width:3px">판단 보류</span> 누가, 언제, 몇 명을 조사했는지 없어요.</div>
+  <div class="speech a" style="--d:9">🗣 "우리 반 절반이 아침을 거른대!" → <span class="stamp go v-hold" data-step="1" style="--d:13;font-size:22px;padding:4px 12px;border-width:3px">판단 보류</span> <span data-step="1">누가, 언제, 몇 명을 조사했는지 없어요.</span></div>
 </section>
 
 <section class="slide" data-ch="1차시" data-notes="<b>근거 수준 사다리</b> 위로 갈수록 믿을 만하지만, 아래라고 틀린 것은 아닙니다. 대신 말을 조심해서 해야 합니다('~라는 예비 결과가 있다'). 예상 오개념: '연구에 나왔으니 사실' → 동료 검토 전·참가자 수를 확인.">
@@ -259,8 +260,8 @@ h1{rotate:-2deg} h2{rotate:-1deg;transform-origin:left center}
       <div class="card a" style="--d:5;margin-left:120px">📝 동료 검토 전 연구 <span class="tiny">아직 다른 전문가가 검토 안 함</span></div>
       <div class="card a" style="--d:6;margin-left:150px">📺 보도·다큐멘터리</div>
     </div>
-    <div class="col center" style="width:360px"><span class="stamp go v-exag" style="--d:8;font-size:24px">아래라고 거짓은 아님!</span>
-      <p class="small a" style="--d:9;margin-top:24px">대신 이렇게 말해요<br><b>"~라는 예비 결과가 있다"</b></p></div>
+    <div class="col center" style="width:360px"><span class="stamp go v-exag" data-step="1" style="--d:8;font-size:24px">아래라고 거짓은 아님!</span>
+      <p class="small a" data-step="1" style="--d:9;margin-top:24px">대신 이렇게 말해요<br><b>"~라는 예비 결과가 있다"</b></p></div>
   </div>
 </section>
 
@@ -308,10 +309,10 @@ h1{rotate:-2deg} h2{rotate:-1deg;transform-origin:left center}
   <div class="kick a">진화로 비만을 설명할 수 있을까?</div>
   <div class="row grow">
     <div class="card col grow a" style="--d:1;background:var(--lemon-bg)"><h3>💡 가설</h3><p>먹을 것이 부족하던 시절, 에너지를 잘 저장하는 사람이 살아남아 그 유전자가 자연선택되었다.</p><p class="tiny">Neel, 1962 '절약 유전자'</p></div>
-    <div class="col center" style="width:120px"><span class="stamp go v-hold" style="--d:3;font-size:22px">논쟁 중</span></div>
-    <div class="card col grow a" style="--d:2;background:var(--sky-bg)"><h3>🔍 반론</h3><p>그렇다면 왜 모두가 비만이 아닐까? 이 가설로 설명되지 않는 점이 많다.</p><p class="tiny">Speakman, 2008 "매력적이지만 결함 있는 생각"</p></div>
+    <div class="col center" style="width:120px"><span class="stamp go v-hold" data-step="1" style="--d:3;font-size:22px">논쟁 중</span></div>
+    <div class="card col grow a" data-step="1" style="--d:2;background:var(--sky-bg)"><h3>🔍 반론</h3><p>그렇다면 왜 모두가 비만이 아닐까? 이 가설로 설명되지 않는 점이 많다.</p><p class="tiny">Speakman, 2008 "매력적이지만 결함 있는 생각"</p></div>
   </div>
-  <p class="a" style="--d:4">✋ 가설은 <b>사실이 아니라 검증할 설명</b>이에요. 글에서 '인정받는 사실'이라고 하면?</p>
+  <p class="a" data-step="2" style="--d:4">✋ 가설은 <b>사실이 아니라 검증할 설명</b>이에요. 글에서 '인정받는 사실'이라고 하면?</p>
 </section>
 
 <section class="slide" data-ch="2차시" data-notes="<b>당·나트륨 정책 세계 여행</b> 핀을 하나씩 눌러 비행기를 보냅니다. 각 정책의 '효과'는 대상이 좁거나 관찰 연구라는 점을 함께 읽습니다(데이터 분석 + 세계시민).">
@@ -336,7 +337,7 @@ h1{rotate:-2deg} h2{rotate:-1deg;transform-origin:left center}
     <div class="barwrap a" style="--d:3"><span class="lab">사모아</span><div class="track"><div class="fill" style="--w:64.3%;--d:3;background:var(--coral)"></div></div><span class="val">64.3%</span></div>
     <div class="barwrap a" style="--d:4"><span class="lab">한국</span><div class="track"><div class="fill" style="--w:8.4%;--d:4;background:var(--sky)"></div></div><span class="val">8.4%</span></div>
   </div>
-  <div class="row a" style="--d:6"><div class="speech grow">🤔 "그 나라 사람들의 식습관 문제일 뿐이야." <span class="stamp go v-exag" style="--d:10;font-size:20px;padding:4px 12px;border-width:3px">과장</span> 무역·원조·수입 가공식품이 먹거리 환경을 바꿨어요.</div></div>
+  <div class="row a" style="--d:6"><div class="speech grow">🤔 "그 나라 사람들의 식습관 문제일 뿐이야." <span class="stamp go v-exag" data-step="1" style="--d:10;font-size:20px;padding:4px 12px;border-width:3px">과장</span> <span data-step="1">무역·원조·수입 가공식품이 먹거리 환경을 바꿨어요.</span></div></div>
   <div class="src">WHO 세계보건관측소(NCD-RisC 추정) · Snowdon & Thow, Obesity Reviews 14(S2), 2013</div>
 </section>
 
@@ -346,7 +347,7 @@ h1{rotate:-2deg} h2{rotate:-1deg;transform-origin:left center}
     <div class="col center" style="width:420px"><div class="big" style="font-size:110px"><span data-count="29.7" data-dec="1">0</span>%</div><p class="small">학생 '비만군'(과체중+비만), 2025</p><p class="tiny">초 29.7 · 중 28.2 · 고 31.0%</p></div>
     <div class="col grow" style="justify-content:center">
       <div class="card a" style="--d:2">⚖ 학교급식법 시행규칙 제5조②3호<br><b>"염분·유지류·단순당류 또는 식품첨가물 등을 과다하게 사용하지 않을 것"</b></div>
-      <div class="card a" style="--d:3">🥤 가당 음료 건강부담금 <span class="stamp go v-hold" style="--d:6;font-size:20px;padding:3px 10px;border-width:3px">아직 없음</span><p class="tiny">법안 발의 보도만 있음(2026. 11. 기준)</p></div>
+      <div class="card a" style="--d:3">🥤 가당 음료 건강부담금 <span class="stamp go v-hold" data-step="1" style="--d:6;font-size:20px;padding:3px 10px;border-width:3px">아직 없음</span><p class="tiny" data-step="1">법안 발의 보도만 있음(2026. 11. 기준)</p></div>
     </div>
   </div>
   <div class="src">교육부 2025 학생 건강검사 표본통계(보도 경유) · 법제처 학교급식법 시행규칙(현행) · 국민건강증진법</div>
@@ -393,8 +394,8 @@ h1{rotate:-2deg} h2{rotate:-1deg;transform-origin:left center}
   <div class="kick a">📊 영양표시로 계산하기 · % 기준치</div>
   <div class="card a" style="--d:1;text-align:center"><p style="font-size:30px"><b>% 기준치</b> = 함량 ÷ 1일 영양성분 기준치 × 100</p><p class="small muted">당류 기준치 100 g · 나트륨 기준치 2,000 mg</p></div>
   <div class="row grow">
-    <div class="card col center grow a" style="--d:2"><div style="font-size:46px">🥤</div><b>에너지음료 1캔</b><p>당류 38 g ÷ 100 g × 100 =</p><div class="big" style="font-size:90px;color:var(--coral)"><span data-count="38">0</span>%</div></div>
-    <div class="card col center grow a" style="--d:3"><div style="font-size:46px">🍜</div><b>컵라면(큰컵) 1개</b><p>나트륨 1,700 mg ÷ 2,000 mg × 100 =</p><div class="big" style="font-size:90px;color:var(--coral)"><span data-count="85">0</span>%</div></div>
+    <div class="card col center grow a" style="--d:2"><div style="font-size:46px">🥤</div><b>에너지음료 1캔</b><p>당류 38 g ÷ 100 g × 100 =</p><div class="big" data-step="1" style="font-size:90px;color:var(--coral)"><span data-count="38">0</span>%</div></div>
+    <div class="card col center grow a" style="--d:3"><div style="font-size:46px">🍜</div><b>컵라면(큰컵) 1개</b><p>나트륨 1,700 mg ÷ 2,000 mg × 100 =</p><div class="big" data-step="2" style="font-size:90px;color:var(--coral)"><span data-count="85">0</span>%</div></div>
   </div>
   <div class="src">식품 등의 표시·광고에 관한 법률 시행규칙 [별표 5] · 라벨 값: 식탁 상담소 수업용 가상 라벨</div>
 </section>
@@ -413,7 +414,7 @@ h1{rotate:-2deg} h2{rotate:-1deg;transform-origin:left center}
     <div class="col" style="width:470px;justify-content:center">
       <div class="card a" style="--d:3">☕ 카페인이 많은 날 잠이 짧다 → <b>상관</b></div>
       <div class="card a" style="--d:4">❓ 그럼 카페인만이 원인? <b>다른 변인</b>은 없을까? (시험 기간, 학원 끝나는 시간)</div>
-      <span class="stamp go v-hold a" style="--d:7;font-size:22px">인과는 판단 보류</span></div>
+      <span class="stamp go v-hold a" data-step="1" style="--d:7;font-size:22px">인과는 판단 보류</span></div>
   </div>
   <div class="src">값: 식탁 상담소 준서 7일 기록(수업용 가상 자료)</div>
 </section>
@@ -601,9 +602,9 @@ $("#naChart").innerHTML = NA7.map((v, i) => `<div class="col center a" style="--
 const BANK = window.LUNCH_BANK, M = BANK ? BANK.menus : [], byName = Object.fromEntries(M.map(m => [m.n, m]));
 (() => { const box = $("#aiCheck"), f = n => byName[n] && byName[n].nut;
   const j = f("흰죽"), e = f("계란찜"), eggA = byName["계란찜"] ? byName["계란찜"].a : [];
-  box.innerHTML = j && e ? `<div class="card a" style="--d:3"><b>흰죽 1인분</b><p class="small">단백질 <b>${j.pro.toFixed(1)} g</b> · 나트륨 ${Math.round(j.na)} mg</p><span class="stamp go v-false" style="--d:8;font-size:20px;padding:3px 10px;border-width:3px">'단백질 풍부'?</span></div>
-    <div class="card a" style="--d:4"><b>계란찜 1인분</b><p class="small">알레르기 <b>${eggA.join(", ")}번(알류)</b> · 나트륨 <b>${Math.round(e.na)} mg</b></p><span class="stamp go v-false" style="--d:10;font-size:20px;padding:3px 10px;border-width:3px">'누구나 안심'?</span></div>
-    <p class="tiny">메뉴 은행 값(식약처 표준데이터, 1인분)</p>` : `<p class="small">메뉴 은행을 불러오지 못했어요.</p>`; })();
+  box.innerHTML = j && e ? `<div class="card a" data-step="1" style="--d:3"><b>흰죽 1인분</b><p class="small">단백질 <b>${j.pro.toFixed(1)} g</b> · 나트륨 ${Math.round(j.na)} mg</p><span class="stamp go v-false" style="--d:8;font-size:20px;padding:3px 10px;border-width:3px">'단백질 풍부'?</span></div>
+    <div class="card a" data-step="2" style="--d:4"><b>계란찜 1인분</b><p class="small">알레르기 <b>${eggA.join(", ")}번(알류)</b> · 나트륨 <b>${Math.round(e.na)} mg</b></p><span class="stamp go v-false" style="--d:10;font-size:20px;padding:3px 10px;border-width:3px">'누구나 안심'?</span></div>
+    <p class="tiny" data-step="2">메뉴 은행 값(식약처 표준데이터, 1인분)</p>` : `<p class="small">메뉴 은행을 불러오지 못했어요.</p>`; })();
 (() => { const names = ["콩나물국", "쇠고기무국", "된장찌개", "육개장", "부대찌개", "마라탕", "바지락미역국", "쌀국수"].filter(n => byName[n] && byName[n].nut);
   $("#soups").innerHTML = names.map(n => `<button data-act="soup" data-n="${n}">${n}</button>`).join(""); })();
 
@@ -627,8 +628,11 @@ show((+location.hash.slice(1) || 1) - 1);
 let typed = "";
 /* 다음: 이 슬라이드에 아직 숨은 단계가 있으면 그것부터 보이고, 없으면 다음 장으로 간다 */
 function advance() { const sl = slides[cur], st = sl.querySelector("[data-step]:not(.shown)");
-  if (!st) return show(cur + 1); st.classList.add("shown");
+  if (!st) return show(cur + 1);
+  const g = st.dataset.step; (g ? [...sl.querySelectorAll("[data-step]:not(.shown)")].filter(x => x.dataset.step === g) : [st]).forEach(x => x.classList.add("shown")); stepHint();
   if (!sl.querySelector("[data-step]:not(.shown)")) sl.querySelectorAll('[data-act="step"]').forEach(b => { b.style.display = "none"; }); }
+function stepHint() { const n = new Set([...slides[cur].querySelectorAll("[data-step]:not(.shown)")].map(x => x.dataset.step)).size; const h = $("#more"); h.hidden = !n; h.textContent = n > 1 ? `눌러서 답 보기 (${n}) ▸` : "눌러서 답 보기 ▸"; }
+const show0 = show; show = n => { show0(n); stepHint(); }; stepHint();
 function back() { $$("[data-step].shown").forEach(x => x.classList.toggle("shown", false)); $$('[data-act="step"]').forEach(b => { b.style.display = ""; }); show(cur - 1); }
 addEventListener("keydown", e => { if (e.target.isContentEditable || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return; const k = e.key;
   if (k === "ArrowRight" || k === "PageDown" || k === " ") { e.preventDefault(); advance(); }
