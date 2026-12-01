@@ -82,6 +82,8 @@ p{margin:0;font-size:24px;line-height:1.55}
 .exbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--muted)}
 .exbar button,.exbar label{font:700 14px var(--body);padding:6px 12px;border-radius:10px;border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
 .exbar .src{flex:1 1 100%;font-size:13px}
+.exbar .lock{display:flex;gap:6px}
+.exbar .lock input{font:500 14px var(--body);padding:6px 10px;border-radius:10px;border:2px solid var(--line);width:130px}
 .excerpt:empty::before{content:attr(data-ph);color:#9a8f7a;font-size:17px}
 .orbit{position:relative;width:420px;height:420px}
 .orbit .core{position:absolute;inset:140px;border-radius:50%;background:var(--paper);border:3px solid var(--mint);display:grid;place-items:center;text-align:center;font:800 22px var(--disp)}
@@ -508,8 +510,20 @@ $$(".slide[data-read]").forEach(sl => { const box = sl.querySelector(".excerpt")
       $$(".slide[data-read]").forEach(paintPack); } catch (er) { bar.querySelector(".src").textContent = "파일을 읽지 못했어요. 발췌 파일(JSON)이 맞는지 확인해 주세요."; } });
   bar.addEventListener("click", e => { const b = e.target.closest("button[data-d]"); if (!b) return; e.stopPropagation(); const k = sl.dataset.read, n = (PACK[k] || []).length; if (!n) return; packIdx[k] = ((packIdx[k] || 0) + +b.dataset.d + n) % n; paintPack(sl); });
   paintPack(sl); });
-/* 접근이 제한된 수업용 배포본에는 excerpts.json이 함께 있을 수 있다. 있으면 자동으로 읽는다(공개본에는 없음) */
-if (!Object.keys(PACK).length) fetch("excerpts.json").then(r => r.ok ? r.json() : null).then(j => { if (j) { Object.assign(PACK, j.slots || j); $$(".slide[data-read]").forEach(paintPack); } }).catch(() => {});
+/* 수업용 배포본에는 암호로 잠근 발췌 파일(excerpts.enc.json)이 함께 있을 수 있다. 수업 암호를 넣어야 열린다(AES-GCM, PBKDF2). 공개본에는 파일이 없다 */
+let ENC = null;
+async function openEnc(pass) { const d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const km = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: d(ENC.salt), iterations: ENC.iter, hash: "SHA-256" }, km, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: d(ENC.iv) }, key, d(ENC.data)); return JSON.parse(new TextDecoder().decode(pt)); }
+if (!Object.keys(PACK).length) fetch("excerpts.enc.json").then(r => r.ok ? r.json() : null).then(j => { if (!j || !j.data) return; ENC = j;
+  $$(".slide[data-read] .exbar").forEach(bar => { const f = document.createElement("form"); f.className = "lock"; f.innerHTML = `<input type="password" placeholder="수업 암호" aria-label="수업 암호" autocomplete="off"><button type="submit">🔓 발췌 열기</button>`;
+    f.addEventListener("click", e => e.stopPropagation());
+    f.addEventListener("submit", async e => { e.preventDefault(); const src = bar.querySelector(".src");
+      try { const j2 = await openEnc(f.querySelector("input").value); Object.assign(PACK, j2.slots || j2); try { localStorage.setItem("deck_pack", JSON.stringify(PACK)); } catch (er) {}
+        $$(".slide[data-read] .lock").forEach(x => x.remove()); $$(".slide[data-read]").forEach(paintPack); }
+      catch (er) { src.textContent = "암호가 맞지 않아요."; } });
+    bar.insertBefore(f, bar.firstChild); }); }).catch(() => {});
 
 /* 데이터 슬라이드: 민재 나트륨, 준서 산점도, 메뉴 은행 */
 const NA7 = [3900, 4200, 2400, 4100, 3800, 2600], NA_SUB = ["편의점", "편의점", "집", "편의점", "편의점", "집"];
@@ -547,7 +561,7 @@ show((+location.hash.slice(1) || 1) - 1);
 
 /* 조작 */
 let typed = "";
-addEventListener("keydown", e => { if (e.target.isContentEditable) return; const k = e.key;
+addEventListener("keydown", e => { if (e.target.isContentEditable || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return; const k = e.key;
   if (k === "ArrowRight" || k === "PageDown" || k === " ") { e.preventDefault(); show(cur + 1); }
   else if (k === "ArrowLeft" || k === "PageUp") { e.preventDefault(); show(cur - 1); }
   else if (k === "Home") show(0); else if (k === "End") show(slides.length - 1);
