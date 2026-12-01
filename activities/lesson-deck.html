@@ -15,6 +15,8 @@
 <title>읽고, 따지고, 식탁을 바꿔요 · 수업 슬라이드</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="student-ui.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Jua&display=swap">
 <style>
 :root{
   --ink:#1F2A37; --paper:#FFF8EE; --card:#fff; --line:#EADFCC; --muted:#5D6673;
@@ -29,7 +31,7 @@ html,body{margin:0;height:100%;background:#1b1f27;color:var(--ink);font-family:v
 #stage{width:1280px;height:720px;position:relative;transform-origin:center center;background:var(--paper);border-radius:18px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.45)}
 .slide{position:absolute;inset:0;padding:56px 72px 64px;display:none;flex-direction:column;gap:18px}
 .slide.on{display:flex}
-.kick{font:700 18px var(--disp);letter-spacing:.04em;color:var(--mint)}
+.kick{font:400 18px var(--disp);letter-spacing:.04em;color:var(--mint)}
 h1,h2,h3{font-family:var(--disp);margin:0;line-height:1.2}
 h1{font-size:64px} h2{font-size:44px} h3{font-size:26px}
 p{margin:0;font-size:24px;line-height:1.55}
@@ -53,7 +55,7 @@ p{margin:0;font-size:24px;line-height:1.55}
 .a{opacity:0;transform:translateY(18px)}
 .slide.on .a{animation:rise .6s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--d,0) * 120ms)}
 @keyframes rise{to{opacity:1;transform:none}}
-.stamp{display:inline-grid;place-items:center;font:900 30px var(--disp);padding:10px 22px;border:5px solid currentColor;border-radius:14px;transform:rotate(-8deg) scale(2.4);opacity:0}
+.stamp{display:inline-grid;place-items:center;font:400 30px var(--disp);padding:10px 22px;border:5px solid currentColor;border-radius:14px;transform:rotate(-8deg) scale(2.4);opacity:0}
 .slide.on .stamp.go{animation:stamp .5s cubic-bezier(.2,1.4,.4,1) forwards;animation-delay:calc(var(--d,0) * 140ms)}
 @keyframes stamp{60%{opacity:1;transform:rotate(-8deg) scale(.9)}to{opacity:1;transform:rotate(-8deg) scale(1)}}
 .v-fact{color:#146B43}.v-exag{color:var(--orange)}.v-false{color:var(--red)}.v-hold{color:#4A5A7A}.v-op{color:var(--lav)}
@@ -62,9 +64,9 @@ p{margin:0;font-size:24px;line-height:1.55}
 .track{flex:1;height:34px;background:#F1E9DB;border-radius:10px;position:relative;overflow:hidden}
 .fill{height:100%;width:0;border-radius:10px;background:var(--mint)}
 .slide.on .fill{transition:width 1.2s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--d,0) * 150ms + 200ms);width:var(--w)}
-.val{width:120px;font:800 22px var(--disp)}
+.val{width:120px;font:400 22px var(--disp)}
 .refline{position:absolute;top:-6px;bottom:-6px;width:3px;background:var(--red)}
-.big{font:900 120px var(--disp);color:var(--mint);line-height:1}
+.big{font:400 120px var(--disp);color:var(--mint);line-height:1}
 .speech{position:relative;background:#fff;border:2px solid var(--line);border-radius:22px;padding:18px 22px;font-size:22px;line-height:1.55}
 .speech.ai{background:var(--sky-bg);border-color:#b9d3f3}
 .typing::after{content:"▍";animation:blink 1s steps(1) infinite} @keyframes blink{50%{opacity:0}}
@@ -72,7 +74,7 @@ p{margin:0;font-size:24px;line-height:1.55}
 .term .in{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
 .term.flip .in{transform:rotateY(180deg)}
 .term .f,.term .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;justify-content:center}
-.term .f{background:#fff;border:2px solid var(--line);font:800 25px var(--disp);text-align:center;align-items:center}
+.term .f{background:#fff;border:2px solid var(--line);font:400 25px var(--disp);text-align:center;align-items:center}
 .term .b{background:var(--mint-bg);transform:rotateY(180deg);font-size:17px;line-height:1.45}
 .grid{display:grid;gap:14px}
 .excerpt{min-height:150px;background:#fff;border:2px dashed #cdbf9f;border-radius:16px;padding:16px 18px;font-size:21px;line-height:1.65;outline:none;white-space:pre-wrap}
@@ -85,11 +87,6 @@ p{margin:0;font-size:24px;line-height:1.55}
 .exbar .lock{display:flex;gap:6px}
 .exbar .lock input{font:500 14px var(--body);padding:6px 10px;border-radius:10px;border:2px solid var(--line);width:130px}
 .excerpt:empty::before{content:attr(data-ph);color:#9a8f7a;font-size:17px}
-.orbit{position:relative;width:420px;height:420px}
-.orbit .core{position:absolute;inset:140px;border-radius:50%;background:var(--paper);border:3px solid var(--mint);display:grid;place-items:center;text-align:center;font:800 22px var(--disp)}
-.orbit .sat{position:absolute;width:150px;height:150px;border-radius:50%;display:grid;place-items:center;text-align:center;font:800 19px var(--disp);padding:12px;color:#fff}
-.slide.on .orbit .ring{animation:spin 30s linear infinite} @keyframes spin{to{transform:rotate(360deg)}}
-.slide.on .orbit .sat .t{animation:spin 30s linear infinite reverse;display:block}
 .dots{position:relative;height:260px}
 .dots i{position:absolute;width:22px;height:22px;border-radius:50%;transition:all 2.2s cubic-bezier(.3,.9,.2,1)}
 .cell{border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a8,#f4c04e);border:3px solid #d9a12f;display:grid;place-items:center;font:800 15px var(--body);color:#7a5b00;transition:all 1.4s cubic-bezier(.2,1.2,.4,1)}
@@ -101,11 +98,60 @@ p{margin:0;font-size:24px;line-height:1.55}
 .pin .dot{width:18px;height:18px;border-radius:50%;background:var(--coral);margin:0 auto 4px;box-shadow:0 0 0 6px rgba(168,58,37,.18)}
 .pin .bub{background:#fff;border:2px solid var(--line);border-radius:12px;padding:6px 10px;font-size:15px;font-weight:600;width:210px;text-align:left;line-height:1.4}
 .plane{position:absolute;font-size:34px;transition:left 1s ease,top 1s ease}
+
+/* ───── '스크롤(Scrawl)' 스타일: 모눈종이 위 마커 낙서 ─────
+   8B의 streetwear 템플릿(MIT) 디자인 규칙을 따르고 한글 글꼴로 바꿨다.
+   잉크·종이에 마커 세 색(코발트·노랑·주황)만 쓰고, 그림자·그라데이션 없이 굵은 잉크 선으로 구분한다.
+   판정 도장 다섯 색(.v-*)은 학생 앱과 같아야 해서 그대로 둔다 */
+:root{
+  --ink:#121212; --paper:#e6e6e2; --card:#fff; --line:#121212; --muted:#4a4a46;
+  --mint:#2b48e0; --mint-bg:#f8cc2e; --sky:#2b48e0; --sky-bg:#d5dbf8; --coral:#f25c1f; --coral-bg:#fbd9c9;
+  --lemon:#121212; --lemon-bg:#f8cc2e; --lav-bg:#fff; --yellow:#f8cc2e;
+  --disp:"Jua","GmarketSans","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --body:"IBM Plex Sans KR","Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --hand:"Gaegu","Nanum Pen Script",cursive;
+}
+html,body{background:#121212}
+#stage{box-shadow:none;border-radius:14px;background-color:var(--paper);
+  background-image:linear-gradient(rgba(18,18,18,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(18,18,18,.07) 1px,transparent 1px);background-size:64px 64px}
+h1,h2,h3{font-weight:400;letter-spacing:-.01em}
+h1{rotate:-2deg} h2{rotate:-1deg;transform-origin:left center}
+.kick{font:700 27px/1.1 var(--hand);letter-spacing:0;color:var(--mint);rotate:-1.5deg;transform-origin:left center;align-self:flex-start}
+.slide.center .kick{align-self:center}
+.pill{border:2px solid var(--ink);background:var(--yellow);color:var(--ink);font-weight:600;padding:4px 14px}
+.tag-sky{background:var(--mint);color:#fff;border-color:var(--mint)} .tag-coral{background:var(--coral);color:var(--ink)}
+.tag-lemon,.tag-lav{background:#fff;color:var(--ink)}
+.btn{border-radius:999px;border-color:var(--ink);background:var(--ink);color:#fff;padding:12px 26px;font-weight:600}
+.btn:hover{background:var(--yellow);color:var(--ink)} .btn.ghost{background:#fff;color:var(--ink)}
+#bar{background:var(--coral)}
+.track{background:#fff;border:2px solid var(--ink);border-radius:999px} .fill{border-radius:0}
+.val,.big{font-weight:400}
+.stamp{align-self:center}
+.speech{border-color:var(--ink)} .speech.ai{border-color:var(--ink)}
+.term .f{border-color:var(--ink)} .term .b{border:2px solid var(--ink)}
+.excerpt{border-color:var(--ink)}
+.exbar button,.exbar label{border-radius:999px} .exbar .lock input{border-radius:999px}
+.chips button{border-radius:999px;border-color:var(--ink);font-weight:600}
+.chips button[aria-pressed="true"]{border-color:var(--ink);background:var(--yellow)}
+.map{background:#fff;border-color:var(--ink)} .pin .bub{border-color:var(--ink)} .pin .dot{box-shadow:none;border:2px solid var(--ink)}
+.cover{box-shadow:none;border:2px solid var(--ink)}
+/* 2번 슬라이드: 네 정거장을 마커 선으로 잇는 길 */
+.route{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;align-content:start;margin-top:26px}
+.route .path{position:absolute;left:0;top:0;width:100%;height:102px;overflow:visible}
+.stop{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.stop:nth-child(odd){margin-top:26px}
+.stop .no{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;font:400 40px/1 var(--disp);border:3px solid var(--ink);background:var(--yellow);rotate:-6deg}
+.stop:nth-child(3) .no{background:var(--mint);color:#fff;rotate:5deg} .stop:nth-child(4) .no{background:var(--coral);rotate:-4deg} .stop:nth-child(5) .no{background:#fff;rotate:6deg}
+.stop .read{font:600 16px/1.4 var(--body);background:#fff;padding:6px 12px 7px;rotate:-1.5deg;clip-path:polygon(1% 0,99% 5%,100% 50%,98% 100%,2% 95%,0 50%)}
+.stop .do{font:400 27px/1.25 var(--disp)}
+.stop .pills{display:flex;flex-wrap:wrap;gap:6px}
+.flow{align-self:flex-start;background:var(--mint);color:#fff;font:400 24px/1.3 var(--disp);padding:16px 34px 18px;
+  clip-path:polygon(0 8%,30% 0,62% 6%,100% 2%,99% 55%,100% 94%,66% 100%,34% 93%,0 100%,1% 50%)}
+.flow small{font:700 22px var(--hand);margin-left:14px;color:var(--yellow)}
 @media (prefers-reduced-motion: reduce){
   .a,.stamp{opacity:1!important;transform:none!important;animation:none!important}
   .stamp{transform:rotate(-8deg)!important}
   .slide.on .fill{transition:none}
-  .slide.on .orbit .ring,.slide.on .orbit .sat .t{animation:none}
   .dots i,.cell,.scale-beam,.plane,.term .in{transition:none}
 }
 </style>
@@ -120,25 +166,25 @@ p{margin:0;font-size:24px;line-height:1.55}
   <h1 class="a" style="--d:1;font-size:84px">읽고, 따지고,<br>식탁을 바꿔요</h1>
   <p class="a muted" style="--d:2">책장에서 출발해 급식실까지, 4차시</p>
   <div class="row a" style="--d:3;justify-content:center;margin-top:10px">
-    <span class="pill">📊 데이터 분석</span><span class="pill tag-sky">🌏 세계시민</span><span class="pill tag-coral">🧂 당·나트륨 자기관리</span></div>
+    <span class="pill">데이터 분석</span><span class="pill tag-sky">세계시민</span><span class="pill tag-coral">당·나트륨 자기관리</span></div>
 </section>
 
 <!-- ───────────── 2 단원의 길 ───────────── -->
 <section class="slide" data-ch="시작" data-notes="<b>단원 지도</b> 차시마다 '읽기 → 데이터 → 판단 → 실천' 순서입니다. 각 차시에서 쓰는 웹앱을 미리 보여 주세요. 결과 파일은 교사 대시보드로 모읍니다.">
   <div class="kick a">이번 단원의 길</div>
-  <div class="row grow">
-    <div class="col grow" style="justify-content:center">
-      <div class="card a" style="--d:1"><b>1차시</b> 📰 마놀린 기사 읽기 → 「같은 점심, 다른 나라」 주장 검증 <span class="pill">데이터 분석</span></div>
-      <div class="card a" style="--d:2"><b>2차시</b> 📗 <span class="bk" data-k="geo">책</span> 단락 → 당·나트륨 정책, 나라 옮겨 보기 <span class="pill tag-sky">세계시민</span></div>
-      <div class="card a" style="--d:3"><b>3차시</b> 📘 <span class="bk" data-k="bio">책</span> 단락 → 데이터로 내 식탁의 당·나트륨 읽기 <span class="pill tag-coral">자기관리</span></div>
-      <div class="card a" style="--d:4"><b>4차시</b> 📙 <span class="bk" data-k="meal">책</span> 단락 → 당·나트륨을 줄인 세계 식량의 날 급식 <span class="pill tag-coral">자기관리</span> <span class="pill tag-sky">세계시민</span></div>
-    </div>
-    <div class="orbit a" style="--d:2" aria-hidden="true"><div class="ring" style="position:absolute;inset:0">
-      <div class="sat" style="left:135px;top:-10px;background:var(--mint)"><span class="t">📊<br>데이터<br>분석</span></div>
-      <div class="sat" style="left:-10px;top:250px;background:var(--sky)"><span class="t">🌏<br>세계<br>시민</span></div>
-      <div class="sat" style="left:280px;top:250px;background:var(--coral)"><span class="t">🧂<br>당·나트륨<br>자기관리</span></div></div>
-      <div class="core">읽기에서<br>시작</div></div>
+  <h2 class="a" style="--d:1">책장에서 급식실까지, 네 정거장</h2>
+  <div class="route grow">
+    <svg class="path a" style="--d:2" viewBox="0 0 1136 102" preserveAspectRatio="none" aria-hidden="true"><path d="M38 38 C130 38 235 64 327 64 S525 38 617 38 S815 64 906 64 S1060 44 1124 26" fill="none" stroke="#f25c1f" stroke-width="6" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
+    <div class="stop a" style="--d:2"><span class="no">1</span><span class="read">마놀린 기사 읽기</span>
+      <div class="do">「같은 점심, 다른 나라」 주장 검증</div><div class="pills"><span class="pill">데이터 분석</span></div></div>
+    <div class="stop a" style="--d:3"><span class="no">2</span><span class="read"><span class="bk" data-k="geo">책</span> 단락</span>
+      <div class="do">당·나트륨 정책, 나라 옮겨 보기</div><div class="pills"><span class="pill tag-sky">세계시민</span></div></div>
+    <div class="stop a" style="--d:4"><span class="no">3</span><span class="read"><span class="bk" data-k="bio">책</span> 단락</span>
+      <div class="do">데이터로 내 식탁의 당·나트륨 읽기</div><div class="pills"><span class="pill tag-coral">자기관리</span></div></div>
+    <div class="stop a" style="--d:5"><span class="no">4</span><span class="read"><span class="bk" data-k="meal">책</span> 단락</span>
+      <div class="do">당·나트륨을 줄인 세계 식량의 날 급식</div><div class="pills"><span class="pill tag-coral">자기관리</span><span class="pill tag-sky">세계시민</span></div></div>
   </div>
+  <div class="flow a" style="--d:6">읽기 → 데이터 → 판단 → 실천<small>차시마다 같은 순서!</small></div>
 </section>
 
 <!-- ───────────── 1차시 ───────────── -->
