@@ -76,6 +76,7 @@
   .fgline{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:0}
   .fgline .miss{color:var(--muted-foreground)}
 </style>
+<script src="device-bar.js" data-keys="nutri_clinic_v1" defer></script>
 </head>
 <body>
 <header class="su-top"><div class="su-in">
@@ -236,7 +237,7 @@ const TRAP_Q = { q: "공통 문제 · 탄산음료 라벨에 '100 mL당 당류 1
 
 /* ═══════════════ 상태 ═══════════════ */
 const LS = "nutri_clinic_v1";
-const STAGES = [["🔍", "문제 발견", "mint"], ["📈", "자료 해석", "sky"], ["🍱", "해결책 설계", "lemon"], ["🤖", "기술 검증", "coral"], ["✍️", "논증", "lav"], ["🌱", "나에게 옮기기", "mint"]];
+const STAGES = [["🔍", "문제 발견", "mint"], ["📈", "자료 해석", "sky"], ["🍱", "해결책 설계", "lemon"], ["🤖", "기술 검증", "coral"], ["✍️", "근거로 설득하기", "lav"], ["🌱", "내 식탁에 적용하기", "mint"]];
 const BADGES = ["라벨 해독가", "자료 탐정", "식단 설계가", "AI 검증관", "논증가", "실천 설계가"];
 const LAST = STAGES.length - 1;
 /* 6단계 실천 목표: 더하기형이 기본(실행 의도는 건강한 음식을 더할 때 효과가 더 컸다: Adriaanse et al., 2011, d=.51 vs .29) */
@@ -471,7 +472,7 @@ const s6ok = () => { const pl = S.plan || {}; return !!pl.goal && String(pl.then
 function s6(p) { const pl = plan(), m = S.measure;
   const chip = g => `<button class="su-chip" aria-pressed="${pl.goal === g[0]}" data-act="goal" data-g="${g[0]}" data-fk="goal-${g[0]}">${g[1]} ${g[2]}</button>`;
   const fld = (k, lab, ph) => `<div class="su-field"><label for="pl-${k}">${lab}</label><input type="text" id="pl-${k}" data-in="plan" data-k="${k}" value="${esc(pl[k])}" placeholder="${esc(ph)}" autocomplete="off"></div>`;
-  return `${head(5, "나에게 옮기기", `${esc(p.name)}에게 했던 것처럼, 내 식탁에서 작은 것 하나를 골라 봐요. 정답도 점수도 없어요.`)}
+  return `${head(5, "내 식탁에 적용하기", `${esc(p.name)}에게 했던 것처럼, 내 식탁에서 작은 것 하나를 골라 봐요. 정답도 점수도 없어요.`)}
   <div class="su-stack">
     <div class="su-card su-stack"><b>① 해 볼 만한 것 하나 고르기</b><div class="su-row" role="group" aria-label="실천 목표">${GOALS.map(chip).join("")}</div>
       <details ${GOALS_LESS.some(g => g[0] === pl.goal) ? "open" : ""}><summary class="su-small">줄이는 목표 더 보기</summary><div class="su-row" style="margin-top:8px">${GOALS_LESS.map(chip).join("")}</div></details>
@@ -508,7 +509,7 @@ ${[...p.ai, ...COMMON_AI].map((x, i) => { const st = c.ai[i] || {}; return `- ${
 추론: ${String(c.cer.why).trim()}
 예상 반론과 재반박: ${String(c.cer.rebut).trim()}
 
-5. 나에게 옮기기
+5. 내 식탁에 적용하기
 ${S.plan && S.plan.goal ? (S.plan.share ? `실천 목표: ${goalName(S.plan.goal)}
 만약 ${String(S.plan.when).trim() || "-"}, ${String(S.plan.then).trim()}
 방해가 될 만한 것: ${String(S.plan.barrier).trim() || "-"} → 대안: ${String(S.plan.alt).trim() || "-"}` : "실천 계획: 보고서에 넣지 않기로 함") : "실천 계획: 아직 없음"}

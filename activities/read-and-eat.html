@@ -60,6 +60,7 @@
   @media(max-width:640px){ .book{grid-template-columns:1fr} .book>div:first-child{border-right:0; border-bottom:2px solid var(--border)} .reading{font-size:16px} }
   @media print{ .su-top,.su-noprint,button{display:none!important} }
 </style>
+<script src="device-bar.js" data-keys="read_eat_v1" defer></script>
 </head>
 <body>
 <header class="su-top"><div class="su-in">
@@ -234,7 +235,7 @@ const TEXTS = [
 const KIND = { direct: ["앱에 직접 쓴 짧은 글", "이야기·광고·칼럼. 인물과 상품은 가상이고, 주요 수치는 출처를 밝혔어요."],
   public: ["공공 문헌 원문", "법령은 저작권 보호를 받지 않아 원문 그대로 읽어요(저작권법 제7조)."],
   book: ["실제 도서", "책 본문은 싣지 않아요. 선생님이 고른 짧은 발췌를 넣고 읽어요."] };
-const STEPS = ["읽기 전", "밑줄 읽기", "질문 만들기", "근거 찾기", "쓰기", "돌아보기"];
+const STEPS = ["읽기 전", "밑줄 긋기", "질문 만들기", "근거 찾기", "내 글 쓰기", "돌아보기"];
 
 /* 상태: 기본값에 깊게 합쳐 일부가 깨져도 화면이 서게 한다 */
 const LS = "read_eat_v1";
@@ -422,7 +423,7 @@ function writeHTML(t, s) {
       <div class="su-row" role="group" aria-label="주장 ${i + 1} 판정">${verdictsOf(t).map(([v]) => `<button class="su-chip" aria-pressed="${p["v_" + c.id] === v}" data-act="verdict" data-c="${esc(c.id)}" data-v="${v}" ${s.judged && t.claims ? "disabled" : ""}>${v}</button>`).join("")}</div>
       ${s.judged && t.claims ? `<div class="su-small"><b>처음 쓴 근거</b>: ${esc(lock["r_" + c.id] || p["r_" + c.id] || "")}</div>` : fld("r_" + c.id, "판정 근거(내 말로)", "왜 그렇게 판정했나요? 근거 카드나 과학 개념을 들어요", 1)}
       ${s.judged && c.a ? `<div class="fb"><b>참고 판정: ${esc(c.a)}</b>${c.alt ? ` (근거가 있으면 ${esc(c.alt.join("·"))}도 인정)` : ""} · 처음 내 판정: ${esc(lock["v_" + c.id] || "–")}${lock["v_" + c.id] === c.a || (c.alt || []).includes(lock["v_" + c.id]) ? " (같거나 인정 범위)" : " (달라요)"}<br>${esc(c.why)}</div>` : ""}</div>`).join("")
-      : `<p class="su-muted">밑줄 읽기에서 '주장' 펜으로 칠한 문장이 여기 검증할 주장으로 나와요.</p>`);
+      : `<p class="su-muted">밑줄 긋기에서 '주장' 펜으로 칠한 문장이 여기 검증할 주장으로 나와요.</p>`);
     if (t.claims) body += s.judged ? fld("rev", "참고 판정과 비교해 보니, 내 생각이 바뀐 것(또는 바뀌지 않은 것)과 그 이유. 처음 판정과 근거는 그대로 남아요", "예: 3번은 달걀 크기를 몰라 '판단 보류'가 맞다고 생각이 바뀌었다. 2번은 영양정보가 법정 표시라 사실로 봐도 된다", 1)
       : `<div class="su-row"><button class="su-btn" data-act="judge" ${ready ? "" : "disabled"}>내 판정과 근거를 다 썼어요 → 참고 판정 보기</button></div><p class="su-tiny su-muted" style="margin:0">참고 판정을 열면 지금 쓴 판정과 근거가 처음 답으로 저장돼요.</p>`; }
   else if (s.prodType === "transfer") body = fld("pick", "① 비교할 정책과 나라 두 곳", "예: 가당 음료 표시제 — 칠레와 멕시코", 1) +

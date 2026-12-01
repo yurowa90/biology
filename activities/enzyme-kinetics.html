@@ -12,6 +12,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>효소반응속도 학습 워크북 · 미카엘리스-멘텐</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e1626'/%3E%3Cpath d='M5 26C9 12 15 8 27 7' fill='none' stroke='%2345d3d8' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<script src="device-bar.js" data-keys="mm_student,mm_state" defer></script>
 <style>
   :root{
     --bg:#070b14; --bg2:#0a1120; --panel:#0e1626; --panel2:#111d31;
@@ -993,7 +994,7 @@ function rEssay(){
         <div class="tools">
           <button class="btn btn-sm btn-check" id="scb_${it.k}" onclick="selfCheck('${it.k}')">✓ 자가 점검</button>
           <button class="btn btn-sm btn-ghost" id="exb_${it.k}" onclick="toggleExemplar('${it.k}')">예시 답안 보기</button>
-          ${CONFIG.showPromptCopy ? `<button class="btn btn-sm btn-ghost" id="pcb_${it.k}" onclick="copyEssayPrompt('${it.k}')">AI 도우미용 프롬프트 복사</button>` : ""}
+          ${CONFIG.showPromptCopy ? `<button class="btn btn-sm btn-ghost" id="pcb_${it.k}" onclick="copyEssayPrompt('${it.k}')">피드백 질문 복사하기 (외부 AI에 붙여넣어 점검)</button>` : ""}
         </div>
         <span class="cc" id="cc_${it.k}">${val.length} 자</span>
       </div>
@@ -1030,7 +1031,7 @@ function updateGate(k){
   btn.textContent = seen ? (exOpen[k] ? "예시 답안 숨기기" : "예시 답안 다시 보기") : "예시 답안 보기";
   g.className = "gate" + (seen ? " seen" : "");
   g.textContent = seen ? `예시 답안 열람 기록: ${fmtTime(r.exemplarViewedAt)} (열람 당시 ${r.exemplarLenAtView!=null?r.exemplarLenAtView:"?"}자) — 보고서에 함께 표시됩니다.`
-    : n<MIN_EXEMPLAR_LEN ? `예시 답안은 먼저 ${MIN_EXEMPLAR_LEN}자 이상 스스로 쓴 뒤에 열 수 있어요 (지금 ${n}자). 열람 여부는 보고서에 기록됩니다.`
+    : n<MIN_EXEMPLAR_LEN ? `내 생각을 ${MIN_EXEMPLAR_LEN}자 이상 적으면 예시 답안과 비교해 볼 수 있어요 (현재 ${n}/${MIN_EXEMPLAR_LEN}자). 열어 본 기록은 보고서에 남아요.`
     : "이제 예시 답안을 열 수 있어요. 열람 여부와 시각은 보고서에 기록됩니다.";
 }
 window.selfCheck = k=>{
